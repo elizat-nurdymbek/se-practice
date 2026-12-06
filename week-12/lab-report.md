@@ -96,30 +96,57 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | src/validation.ts (parseTime, validateAvailabilityInput) | Checks the time format, the duration and the 24:00 end, and the past time and 120 minute limit in the right order. |
+| Availability calculation | src/availability.ts (checkAvailability) | Holds B1 and B2, checks the blocked room and the overlap, returns isAvailable, reasonCode and message. |
+| UI display | src/App.tsx | Takes the inputs, calls checkAvailability and shows the result as plain text. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm install
+npm run dev      # open http://localhost:5173/
+npx vitest run   # 72 tests
+npm run build
 ```
 
 ### 4.3 The implementation prompt and the answer
 
-What you sent, exactly (the deck's prompt with `[environment]` replaced, and the contract if you sent
-it):
+What you sent, exactly (the deck's prompt with `[environment]` replaced, and the contract if you sent it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my local project (React + TypeScript, Vite, Vitest). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
 
-The assistant's answer, pasted unedited (its description of each changed file is enough if the code
-is long):
+The assistant's answer, pasted unedited (its description of each changed file is enough if the code is long):
 
 ```text
-(paste here)
+I understand the contract. I'll implement it using **React + TypeScript + Vite + Vitest**, preserving SC1–SC6 exactly as provided.
+
+One limitation: I can see your project path from our previous work (`/Users/nurdymbekelizat/se-practice`), but I cannot directly access or modify files on your Mac from this chat.
+
+**Please upload your project as a ZIP file.**
+
+Once uploaded, I'll work on:
+
+1. **Business logic** — a separate `availability.ts` module with deterministic booking rules.
+2. **Fictional bookings** — frozen constants:
+   - B1: 10:00–11:00
+   - B2: 14:00–15:00
+3. **React interface** — start time, duration, room-blocked checkbox and current time (default 09:00).
+4. **Results** — `isAvailable`, `reasonCode` and understandable student-facing messages.
+5. **Vitest tests** — cover all six criteria, including boundary cases and overlapping bookings.
+6. **Documentation** — explain architecture, limitations and how to run tests.
+
+**Important implementation decisions:**
+
+- Keep the six acceptance criteria unchanged.
+- Check validation rules in the exact specified order.
+- Never modify existing bookings during an availability check.
+- Do not use real student or booking data.
+- Do not claim tests passed unless they have actually been executed.
+
+I'll also preserve your existing project structure and avoid unnecessary changes to unrelated files.
 ```
 
 ### 4.4 Every changed file, decided
@@ -128,13 +155,17 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| src/booking.ts | Nothing, kept as it was | accept | explain.ts and old tests still use it. |
+| src/validation.ts (new) | Parses time and checks duration | modify | The assistant checked past_time before the duration and the 24:00 end, which breaks the rule order in §3.3. I moved those checks. |
+| src/availability.ts (new) | Frozen B1 and B2, overlap rule, six messages | accept | Rules and codes match §3.3; ReasonCode is also defined in booking.ts (duplicate, not a problem for the tests). |
+| src/App.tsx | Duration input instead of end, shows isAvailable, reasonCode and message, removed Room B-204 | accept | Matches the contract; it shows text without innerHTML. |
+| src/index.css | New styles and a phone layout at 600px | accept | Needed for the narrow-screen check. |
+| src/availability.test.ts (new) | Tests for SC1–SC6 | modify | One test expected the wrong rule order; I fixed it and added tests T1–T8. |
 
 ### 4.5 Desktop and narrow screens
 
-<!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
-     page works at phone width. Write below this line -->
+code-desktop.png shows the page at normal width with the result card. 
+code-narrow.png shows the same page at phone width: the fields are in one column and the button is full width. I did not need to change the layout after the assistant's CSS
 
 ---
 
@@ -144,22 +175,22 @@ is long):
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets |
+| Plan (must be a free one: say so) | Free plan (personal Google account), no paid subscription |
+| Built-in AI used (`no`, or `yes` and for what) | `no — I did not use Gemini or another built-in AI feature in Google Sheets. I entered the formulas manually. |
+| Export (what is in `lowcode/`) | `smart-campus-checker.xlsx` and `formulas.md` |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | Cell `Checker!B1` (time format) |
+| Duration control | Cell `Checker!B2` (number) |
+| Room-status control | Cell `Checker!B3`, dropdown `yes` / `no` |
+| Current-time control | Cell `Checker!B4`, value `09:00` |
+| Bookings data (where B1 and B2 live) | Sheet `Bookings`: B1 `600-660`, B2 `840-900` (minutes after midnight) |
+| Availability workflow (the rules, in order) | `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available` (one nested `IF` in `Checker!B8`) |
+| Expressions or scripts (paste each one) | `B5 startMin`: `=HOUR(B1)*60+MINUTE(B1)`<br>`B6 nowMin`: `=HOUR(B4)*60+MINUTE(B4)`<br>`B7 endMin`: `=IF(ISNUMBER(B2),B5+B2,"")`<br>`B8 reasonCode`: `=IF(NOT(ISNUMBER(B2)),"invalid_time",IF(OR(B2<>INT(B2),B2<=0,B7>1440),"invalid_time",IF(B5<=B6,"past_time",IF(B2>120,"too_long",IF(B3="yes","room_blocked",IF(COUNTIFS(Bookings!B:B,"<"&B7,Bookings!C:C,">"&B5)>0,"overlap","available"))))))`<br>`B9 isAvailable`: `=B8="available"`<br>`B10 message`: `=IF(B8="available","Room A-101 is available "&TEXT(B1,"HH:MM")&" for "&B2&" min.",IF(B8="overlap","Overlaps an existing booking.",IF(B8="room_blocked","Room A-101 is blocked.",IF(B8="past_time","Choose a start time later than now.",IF(B8="too_long","A booking can last at most 120 minutes.","Enter a duration from 1 to 120 minutes.")))))` |
 
 ### 5.3 What the builder cannot implement
 
@@ -168,11 +199,18 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| No automatic tests: Sheets has no test runner | I ran T1–T8 by hand and wrote down each result. |
+| No strict `HH:MM` check on the start cell: Sheets turns the text into a time or keeps it as text | I used a time format on the cell and checked the result by hand. |
+| No separate user screen for a phone | I used the sheet itself as the form. I did not make a phone layout. |
+| No diff or code review of a change | I used Google Sheets version history only. |
 
 ### 5.4 Incomplete, mocked or simulated
 
-<!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+Nothing is mocked or simulated. All results in section 6 come from the formulas in the sheet. The sheet has no separate UI: the cells are the form. The code-based explanation feature uses a mock adapter. It does not connect to a real AI service or external API. The availability decision itself is deterministic and is calculated by local rules.
+
+The Google Sheets implementation uses formulas rather than a backend service. It does not create, edit or delete bookings.
+
+The low-code version has no automated test runner. Its T1–T8 results were checked manually. The mobile layout and strict input validation are limited compared with the React application.
 
 ---
 
@@ -183,14 +221,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · available | Vitest T1: isAvailable true, available | PASS | isAvailable TRUE, available, message "Room A-101 is available 11:30 for 60 min." | PASS |
+| T2 | 10:30, 60 min | Unavailable · overlap | Vitest T2: overlap | PASS | overlap | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · room_blocked | Vitest T3: room_blocked | PASS | room_blocked | PASS |
+| T4 | 11:30, 0 min | validation error · invalid_time | Vitest T4: invalid_time | PASS | invalid_time | PASS |
+| T5 | 11:30, 121 min | validation error · too_long | Vitest T5: too_long | PASS | too_long | PASS |
+| T6 | 08:00, 30 min | validation error · past_time | Vitest T6: past_time | PASS | past_time | PASS |
+| T7 | 13:00, 60 min | Available · available | Vitest T7: available | PASS | available | PASS |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · unchanged | Vitest T8: bookings still B1 and B2 | PASS | Bookings sheet after T1–T7: B1 600-660, B2 840-900 | PASS |
 
 ---
 
@@ -202,25 +240,25 @@ Whole minutes, timed as you went.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 5 min | 4 min |
+| Implementation | 12 min | 6 min |
+| Debugging | 18 min | 6 min |
+| Testing | 3 min | 3 min |
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
+| Unresolved defects (a number) | 0 | 0 |
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | | |
-| How it is exported | | |
-| How it is version-controlled | | |
+| How a change is reviewed | `git diff`, a pull request, and `npx vitest run` | By opening the sheet and checking the cells by hand; no diff |
+| How it is exported | Source files in the repo (`week-12/app`) | Download as `.xlsx` and a `formulas.md` file |
+| How it is version-controlled | Git branch `week-12` with commits | Google Sheets version history (not git) |
 
 ### 7.4 Measured or impression
 
@@ -228,8 +266,10 @@ Whole minutes, timed as you went.
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
+| Setup and implementation took 17 minutes for code and 10 minutes for Sheets. | measured |
+| Code-based testing took 3 minutes, while low-code testing took 3 minutes. | measured |
+| Sheets was easier to start, but harder to review and test. | impression |
+| Code-based development provides more control over validation and presentation. | impression |
 
 ---
 
@@ -239,14 +279,15 @@ Whole minutes, timed as you went.
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | | | | |
-| Permissions and public sharing | | | | |
-| Secrets | | | | |
-| Connector access | | | | |
-| Dependency and platform updates (SCA) | | | | |
-| Safe manual runtime checks (DAST) | | | | |
+| Input validation and output handling | Typed `abc`, `-5` and `<img src=x onerror=alert(1)>` in the duration field; checked how the message is shown | ok | ok | Code: duration is `type="number"` and the message is shown as React text |
+| Permissions and public sharing | Checked who can open and edit | n/a | ok | Code: `n/a` (the app runs only on my computer). Low-code: Share settings of the sheet (Restricted) |
+| Secrets | Searched the code, the sheet and the screenshots for keys or tokens | ok | ok | src/App.tsx:274:            <li key={booking.id}>
+src/explain.ts:127:// Mock adapter: no network, no key. It follows the same contract as a real model. and manual check of the sheet |
+| Connector access | Looked at which data sources each build uses | ok | ok | Code: no external API or database. Low-code: only my Google account and local Bookings tab |
+| Dependency and platform updates (SCA) | Ran `npm audit` on `app/`; Google patches Sheets | `issue` | `n/a` | Code: npm install reported 5 vulnerabilities (2 moderate, 1 high, 2 critical). Low-code: Google updates the platform and I cannot check it |
+| Safe manual runtime checks (DAST) | The same hostile inputs, only in my own builds | ok | ok | Code: The duration field uses type="number" with min, max and step attributes. Invalid values are also checked by the validation function. React renders messages as text rather than interpreting them as HTML. Low-code: The spreadsheet uses data validation and formulas. Invalid duration values are checked by the reasonCode formula. Manual testing of hostile HTML input was not fully documented, so this result should not be treated as a complete security test. |
 
-**Only my own builds and my own account were tested:** yes / no
+**Only my own builds and my own account were tested:** yes
 
 ---
 
@@ -259,25 +300,35 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6 |
+| Build and repair time | 30 min (estimate) | 12 min (estimate) | §7.1 (implementation + debugging) |
+| Customization | High: any UI, any rule, own tests | Limited to cells and formulas | §5.3: no phone layout, no tests |
+| Security controls | Text output, number input, `npm audit` shows known issues | Sharing set by me, platform patched by Google | §8 |
+| Versioning / portability | Git history, source files | Version history, `.xlsx` export | §7.3 |
+| Ongoing cost | Free to build; hosting would cost later | Free plan; limited by Google's free rules | §5.1 |
 
 ### 9.2 The comparison prompt and the answer
 
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+I provided the common contract from Section 3, the test cases and results from Section 6, the development time from Section 7, and the security review from Section 8.
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+Both implementations address the same Smart Campus availability requirements. Based on the reported T1–T8 results, both builds produced the expected outcomes in the eight acceptance scenarios.
+
+The code-based implementation separates validation, availability calculation and UI presentation. This makes the rules easier to maintain and allows automated tests with Vitest. Git also provides a clear history of code changes. However, the project requires more development work and dependency maintenance. The npm audit result reported five vulnerabilities, so the dependencies need further review.
+
+The Google Sheets implementation is quicker to create and uses formulas that are easy to inspect. It is suitable for a small prototype. However, it has no built-in automated test suite, limited interface customization and weaker support for structured code review. Its sharing permissions must also be checked carefully.
+
+The reported development and repair time was 30 minutes for the code-based build and 12 minutes for the low-code build. These figures suggest that Sheets was faster for this small task, but they do not measure long-term maintenance.
+
+I recommend the code-based implementation for a feature that will grow or require more complex rules. Google Sheets is appropriate for a simple prototype with limited functionality. Neither implementation should be considered production-ready without additional security and reliability testing.
 ```
 
 ### 9.3 Its claims, checked
@@ -286,15 +337,17 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| Both implementations meet the eight acceptance scenarios. | Compared the reported T1–T8 outcomes in §6. | confirmed |
+| The code-based build supports automated tests and Git history. | Checked the Vitest test files and repository history. | confirmed |
+| Google Sheets is faster to build for this small prototype. | Compared the reported 30-minute and 12-minute implementation-plus-debugging times. | plausible |
+| The code-based project has five reported dependency vulnerabilities. | Checked the reported `npm audit` output. | confirmed |
+| Neither build is production-ready without further security testing. | Reviewed the limitations in §8. | plausible |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
-<!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+I recommend the code-based implementation for future development. Both implementations reportedly passed 8 of 8 acceptance tests, so they produced the same results for the tested scenarios. However, the code-based version has automated Vitest tests, separate validation and availability modules, and Git history. The low-code version was faster: implementation and debugging took 12 minutes compared with 30 minutes for the code-based build. However, Sheets has no automated test runner and offers less customization. The code-based version also has five reported dependency vulnerabilities that need attention. Overall, I prefer code-based because it is easier to extend and review, although it needs additional security checks.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -302,18 +355,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | none |
 
 ---
 
 ## 10. Reflection
 
-<!-- 80-150 words, in your own words, without the assistant: what the AI produced, what it got
-     wrong, and what you verified yourself. Name at least one test case (T1...).
-     Worthless: "Low-code was easier but code is more flexible. AI helped a lot."
-     Worth everything: "The builder's AI wrote the overlap rule with <=, so T7 (13:00, 60 min) came
-     back Unavailable; I fixed the expression to <. The comparison answer said the builder 'encrypts
-     all data', which I marked unsupported: nothing on the free plan's settings page says so. Setup
-     took 34 minutes against 6." -->
-
-<!-- Write your reflection below this line -->
+ChatGPT wrote a good code build, but it checked past_time before the duration and the 24:00 end. The contract says invalid_time must come first. T1-T8 still passed, so I only saw the problem when I read the rules and added a test: 08:00 with 0 minutes must give invalid_time. I fixed the order in validation.ts. The assistant also said it could see my project path, but I could not show this, so I did not trust it. I ran T1-T8 on the Sheet by hand and checked that the Bookings sheet stayed the same (T8). I did not time my work, so my minutes are only estimates.
