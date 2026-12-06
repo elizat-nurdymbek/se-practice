@@ -6,11 +6,11 @@ A small command-line app to add, complete and list tasks. Tasks are saved in `ta
 Python 3.10 or newer. No other packages.
 
 ## Usage
-    python tracker.py add "Buy milk"
-    python tracker.py done 1
-    python tracker.py list
-    python tracker.py list todo
-    python tracker.py list done
+    python3 tracker.py add "Buy milk"
+    python3 tracker.py done 1
+    python3 tracker.py list
+    python3 tracker.py list todo
+    python3 tracker.py list done
 
 ## Tests
-    python -m unittest
+    python3 -m unittest
