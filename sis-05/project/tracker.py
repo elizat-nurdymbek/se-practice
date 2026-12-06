@@ -4,13 +4,18 @@ import sys
 
 DATA_FILE = "tasks.json"
 
+class TaskFileError(Exception):
+    pass
+
 
 def load_tasks():
     if not os.path.exists(DATA_FILE):
         return []
-    with open(DATA_FILE) as f:
-        return json.load(f)
-
+    try:
+        with open(DATA_FILE) as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        raise TaskFileError(f"{DATA_FILE} is damaged (invalid JSON). Fix or delete the file.")
 
 def save_tasks(tasks):
     with open(DATA_FILE, "w") as f:
@@ -39,7 +44,11 @@ def list_tasks(tasks, status="all"):
     return tasks
 
 def main():
-    tasks = load_tasks()
+    try:
+        tasks = load_tasks()
+    except TaskFileError as error:
+        print("Error:", error)
+        return 1
     command = sys.argv[1]
     if command == "add":
         task = add_task(tasks, sys.argv[2])
@@ -58,7 +67,8 @@ def main():
             print(f"[{mark}] {t['id']}. {t['title']}")
     else:
         print("Unknown command")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
