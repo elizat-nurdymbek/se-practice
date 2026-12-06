@@ -4,6 +4,8 @@ import sys
 
 DATA_FILE = "tasks.json"
 
+USAGE = 'Usage: python3 tracker.py add "<title>" | done <id> | list [all|todo|done]'
+
 class TaskFileError(Exception):
     pass
 
@@ -44,6 +46,9 @@ def list_tasks(tasks, status="all"):
     return tasks
 
 def main():
+    if len(sys.argv) < 2:
+        print(USAGE)
+        return 2
     try:
         tasks = load_tasks()
     except TaskFileError as error:
@@ -51,10 +56,18 @@ def main():
         return 1
     command = sys.argv[1]
     if command == "add":
+        if len(sys.argv) < 3:
+            print("Error: please give a task title.")
+            print(USAGE)
+            return 2
         task = add_task(tasks, sys.argv[2])
         save_tasks(tasks)
         print("Added task", task["id"])
     elif command == "done":
+        if len(sys.argv) < 3 or not sys.argv[2].isdigit():
+            print("Error: the task ID must be a number.")
+            print(USAGE)
+            return 2
         if complete_task(tasks, int(sys.argv[2])):
             save_tasks(tasks)
             print("Task completed")
@@ -68,7 +81,6 @@ def main():
     else:
         print("Unknown command")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

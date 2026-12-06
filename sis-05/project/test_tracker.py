@@ -64,6 +64,24 @@ class TestRiskFixes(unittest.TestCase):
             result = run_tracker("done", "abc", cwd=d)
             self.assertNotIn("Traceback", result.stderr)
             self.assertIn("number", result.stdout)
+            
+    def test_R2_no_command_shows_usage(self):
+        with tempfile.TemporaryDirectory() as d:
+            result = run_tracker(cwd=d)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("Usage", result.stdout)
+
+    def test_R2_add_without_title_shows_usage(self):
+        with tempfile.TemporaryDirectory() as d:
+            result = run_tracker("add", cwd=d)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("Usage", result.stdout)
+
+    def test_R2_done_with_text_id_shows_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            result = run_tracker("done", "abc", cwd=d)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("number", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()
