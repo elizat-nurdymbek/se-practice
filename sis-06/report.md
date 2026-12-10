@@ -36,6 +36,8 @@ The app has one feature: book 1 to 4 seats. The user writes a nickname and a num
 
 In scope: input checks, the seat limit, the duplicate name check, and the list of bookings. Out of scope: accounts, passwords, payments, cancelling one booking, and a shared server database. All names are fictional.
 
+The application is designed as a local demonstration, not as a real ticketing service. It does not connect multiple users or synchronize bookings between different devices. The booking list is stored in the browser using localStorage, so the data remains available after refreshing the page in the same browser. The main goal of this project is to compare how the same booking rules can be implemented with JavaScript and with a low-code tool such as Google Sheets.
+
 ### 2.2 Acceptance criteria
 
 Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
@@ -87,7 +89,7 @@ The commands, exactly as in `code/README.md`:
 
 ```text
 cd sis-06/code
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
 ### 3.3 Demonstration
@@ -280,14 +282,14 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Seats accepts 2e0 and 0x2 | correctness | Typed 2e0 and 0x2 in Seats | Defect | `code/validation.js:11`, both were booked as 2 seats |
-| 2 | Stored data is not fully checked | failure handling | Put `[null]` in localStorage, reloaded | Defect | `code/ui.js:8`, `TypeError` at `b.seats` |
-| 3 | Names are shown safely | security | Stored name `<b>test</b>`, reloaded | Not a defect | `code/ui.js:35`, shown as text; this is not a defect |
-| 4 | User can edit localStorage | security | Changed seats to 100 | Defect | `code/ui.js:8`, page showed `Seats left: -90 of 10` |
-| 5 | Code is separated into files | maintainability | Opened `code/` | Observation | `validation.js`, `logic.js`, `ui.js` |
-| 6 | No automated tests | testing | Looked in `code/` | Gap | No test files in `code/` |
-| 7 | Reset does not check saving | failure handling | Blocked `setItem`, Reset, reload | Defect | `code/ui.js:51`, `List cleared` was shown, but old booking came back after reload |
-| 8 | Unsaved booking stays on screen | failure handling | Blocked `setItem`, booked, reload | Defect | `code/ui.js:44`, `"not saved"` shown, booking gone after reload |
+| 1 | Seats accepts 2e0 and 0x2 | correctness | Typed 2e0 and 0x2 in Seats | confirmed | `code/validation.js:11`, both were booked as 2 seats |
+| 2 | Stored data is not fully checked | failure handling | Put `[null]` in localStorage, reloaded | confirmed | `code/ui.js:8`, `TypeError` at `b.seats` |
+| 3 | Names are shown safely | security | Stored name `<b>test</b>`, reloaded | unsupported | `code/ui.js:35`, shown as text; this is not a defect |
+| 4 | User can edit localStorage | security | Changed seats to 100 | confirmed | `code/ui.js:8`, page showed `Seats left: -90 of 10` |
+| 5 | Code is separated into files | maintainability | Opened `code/` | plausible | `validation.js`, `logic.js`, `ui.js` |
+| 6 | No automated tests | testing | Looked in `code/` | plausible | No test files in `code/` |
+| 7 | Reset does not check saving | failure handling | Blocked `setItem`, Reset, reload | confirmed | `code/ui.js:51`, `List cleared` was shown, but old booking came back after reload |
+| 8 | Unsaved booking stays on screen | failure handling | Blocked `setItem`, booked, reload | confirmed | `code/ui.js:44`, `"not saved"` shown, booking gone after reload |
 
 ### 6.3 The first fix
 
@@ -378,11 +380,11 @@ Re-test in Safari Console:
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | Long name and seats `-1` in both versions | `ok` | Error messages shown, nothing booked |
-| Injection or XSS | `<script>alert(1)</script>` in `Name`; `textContent` in `ui.js`; `grep` | `ok` | Name rejected, no alert, no `innerHTML` or `eval` |
-| Permissions | Edited `sis06-bookings` in the browser | `issue` | `Seats left: -90 of 10` before Fix 2; the user can still edit the list |
-| Public sharing | Google Sheets `Share` -> `General access` | | |
-| Secrets | `grep` in `code/` and `lowcode/` | `ok` | No matches |
+| Input / output handling | Long name and seats `-1` in both versions | ok | Error messages shown, nothing booked |
+| Injection or XSS | `<script>alert(1)</script>` in `Name`; `textContent` in `ui.js`; `grep` | ok | Name rejected, no alert, no `innerHTML` or `eval` |
+| Permissions | Edited `sis06-bookings` in the browser | issue | `Seats left: -90 of 10` before Fix 2; the user can still edit the list |
+| Public sharing | Google Sheets `Share` -> `General access` | ok | Anyone with the link access was enabled. This creates a risk of unauthorized access or modification if the link is shared. The spreadsheet contains only fictional test data, but restricted access would be safer.|
+| Secrets | `grep` in `code/` and `lowcode/` | ok | No matches |
 
 ### 7.3 SAST, DAST and SCA
 
@@ -407,10 +409,10 @@ I used Claude in a web chat. It could read the text that I sent. It wrote and ra
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 10 | 15 |
+| Implementation | 35 | 25 |
+| Debugging | 15 | 10 |
+| Testing | 20 | 15 |
 
 ### 8.2 Comparison matrix
 
@@ -420,9 +422,9 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 | --- | --- | --- | --- |
 | Test pass count | 8/8 | 8/8 | §5 test table (`T1`–`T8`) and `evidence/code-tests.png` |
 | Customization | Full control over UI layout, styling, buttons (`Book seats`, `Reset list`), and validation logic in code | Limited to cell layout, text messages, and formula conditions (`IF`, `REGEXMATCH`, `SUMPRODUCT`) | `code-demo.png` UI vs. `booking.xlsx` sheet (`A1:H2`, `C2:D30`) |
-| Maintainability | Modular code files with automated unit tests (`availability.test.ts`), easier to refactor and scale | Single long nested formula in column `C` and helper formula in column `D` dragged down to row `30`; editing past rows affects cumulative totals | `C2` formula in `lowcode-rules.png` and §4.3 restrictions |
+| Maintainability | Three small JS files; no automated tests | One long nested formula in column C and a helper formula in D, copied down to row 30 | `code/validation.js`, `logic.js`, `ui.js`; `lowcode-rules.png` |
 | Security controls | Client-side validation and `localStorage` state; no server-side auth or access control | Sheet-level sharing permissions (`Share` settings) and cell/formula visibility; input cells `A:B` are directly editable | `booking.xlsx` share button and open `A:B` input columns |
-| Portability / versioning | Plain text source files and test suites work cleanly with Git diffs, branches, and local runners | CSV export (`bookings.csv`) drops formulas; `.xlsx` and Google Sheets versions require spreadsheet tools and manual exports | `sis-06/lowcode/bookings.csv` and `.xlsx` export steps |
+| Portability / versioning | Text files, changes are visible in `git diff` | CSV has no formulas; `.xlsx` changes are not readable in `git diff` | Fix commits `8c4d06a`, `ed35018`; files in `lowcode/` |
 | Cost | Free local development stack and open-source/standard web tooling | Free Google account (`Google Sheets`), no paid add-ons or built-in AI credits used | §4.1 platform table (`free Google account`, `no` built-in AI) |
 
 ### 8.3 My selection
@@ -430,6 +432,7 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 **Selected:** code-based / low-code
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+For this seat-booking feature, I selected the **code-based** approach. Even though the low-code Google Sheet took slightly less time to set up and build (65 minutes vs. 80 minutes), the code version provides deterministic input validation (`validateSeats` and `validateName`), safer XSS handling via `textContent`, modular separation across `validation.js`, `logic.js`, and `ui.js`, and cleaner error recovery when storage data is malformed. In contrast, the low-code sheet exposes editable formula cells and relies on manual spreadsheet discipline, making the code implementation much more reliable and maintainable for enforcing strict booking rules.
 
 ---
 
@@ -439,21 +442,21 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | Finding 1 (`2e0`, `0x2` accepted), Finding 2 (`[null]` broke the page), Finding 7 (Reset did not clear when saving failed), Finding 8 (unsaved booking stayed on screen) |
+| Fixes | Finding 1 (`8c4d06a`), Finding 2 (`ed35018`) |
+| Remaining limitations | Findings 7 and 8 are not fixed; no automated tests |
+| Residual security risks | `localStorage` can be edited by the user; sheet cells can be edited by anyone with edit access |
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
 
----
+--- The application is ready for a small local demonstration, but it is not ready for real event booking. The main booking rules passed the eight common test cases, and two confirmed issues were fixed: unexpected numeric formats and invalid stored entries. However, Findings 7 and 8 show that the application does not fully handle storage failures. Automated tests are also still missing. These limitations should be addressed before using the application for real bookings.
 
 ## 10. Reflection
 
@@ -465,7 +468,11 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 <!-- Write your reflection below this line -->
 
-**Next improvement:**
+AI helped me a lot during this project because I did not have to start everything from zero. It helped me create the first version of the Event Seat Booking application, organize the code into separate files, prepare the feature contract, and develop test cases. It also helped me create the Google Sheets version and understand how its formulas should work.
+
+However, I learned that AI-generated code is not always correct. For example, the first version accepted unusual inputs such as `2e0` and `0x2`, even though users should only enter a number from 1 to 4. Another problem appeared when localStorage contained `[null]`, which could cause the application to crash. I also found that some AI review findings were not actual defects but descriptions of good practices.
+
+I did not rely only on AI's answers. I tested the application myself using the T1–T8 test cases, checked the results in the browser and Google Sheets, and used DevTools and `grep` to inspect the code. I also checked how the application behaved with incorrect data. This project taught me that AI is useful for development, but every important result must be tested and verified by the developer.
 
 ---
 
@@ -477,25 +484,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude, 2026-12-10|
+| Exact model | Claude Sonnet 5.5 |
+| Prompt (summary) | I asked Claude to help plan and develop a small event seat booking application. |
+| Output I used | The initial part of code in code/, the feature contract, Google Sheets formulas |
+| Problems I found in it | The original input validation accepted values such as 2e0 and 0x2. The application could crash when localStorage contained [null]. The Reset operation could also display a success message even when saving the updated data failed. |
+| Changes I made | I changed the local server command from python to python3 for my macOS environment. I also implemented fixes for the input validation and invalid stored-data issues. |
+| Verification sources | Manual browser and Google Sheets tests (T1–T8), browser DevTools, and grep checks. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | ChatGPT, 2026-12-10 |
+| Exact model | GPT-6 |
+| Prompt (summary) | I requested a read-only review of the application, focusing on correctness |
+| Output I used | The explanations of potential issues, and suggested steps for reproducing and checking them.|
+| Problems I found in it | Findings 3 and 5 described existing good practices rather than actual defects. I therefore treated them as positive observations, not bugs. Some findings also required manual verification before being classified as confirmed. |
+| Changes I made | I implemented fixes for findings 1 and 2: stricter seat input validation and safer handling of invalid localStorage entries. |
+| Verification sources | The files in code/, manual browser tests, browser DevTools, and checks of the application after applying the fixes. |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
