@@ -429,7 +429,7 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
 For this seat-booking feature, I selected the **code-based** approach. Even though the low-code Google Sheet took slightly less time to set up and build (65 minutes vs. 80 minutes), the code version provides deterministic input validation (`validateSeats` and `validateName`), safer XSS handling via `textContent`, modular separation across `validation.js`, `logic.js`, and `ui.js`, and cleaner error recovery when storage data is malformed. In contrast, the low-code sheet exposes editable formula cells and relies on manual spreadsheet discipline, making the code implementation much more reliable and maintainable for enforcing strict booking rules.
@@ -473,6 +473,8 @@ AI helped me a lot during this project because I did not have to start everythin
 However, I learned that AI-generated code is not always correct. For example, the first version accepted unusual inputs such as `2e0` and `0x2`, even though users should only enter a number from 1 to 4. Another problem appeared when localStorage contained `[null]`, which could cause the application to crash. I also found that some AI review findings were not actual defects but descriptions of good practices.
 
 I did not rely only on AI's answers. I tested the application myself using the T1–T8 test cases, checked the results in the browser and Google Sheets, and used DevTools and `grep` to inspect the code. I also checked how the application behaved with incorrect data. This project taught me that AI is useful for development, but every important result must be tested and verified by the developer.
+
+**Next improvement:** Improve storage failure handling so the application does not show an incorrect booking list when localStorage saving fails. Add automated tests for validation, booking rules, and storage errors.
 
 ---
 
