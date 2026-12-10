@@ -1,0 +1,198 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f5f7fa;
+  color: #16233a;
+}
+
+.page {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+}
+
+header {
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.panel {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  flex: 1 1 150px;
+}
+
+.row label.inline {
+  flex-direction: row;
+  align-items: center;
+  flex: 0 1 auto;
+}
+
+input,
+select {
+  min-height: 40px;
+  padding: 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  background: white;
+  color: #16233a;
+}
+
+input:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.checkbox-label input {
+  min-height: auto;
+  width: 17px;
+  height: 17px;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #16233a;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #293e60;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.result-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  border-left: 5px solid;
+}
+
+.result-card.available {
+  border-color: #23866f;
+}
+
+.result-card.unavailable {
+  border-color: #c0392b;
+}
+
+.result-card.available h2 {
+  color: #23866f;
+}
+
+.result-card.unavailable h2 {
+  color: #c0392b;
+}
+
+.result-details p {
+  margin: 0.6rem 0;
+  line-height: 1.5;
+}
+
+.error {
+  color: #c0392b;
+  margin-top: 0.75rem;
+}
+
+.explanation-box {
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+  background: #f8fafc;
+}
+
+.explanation-box small {
+  color: #64748b;
+}
+
+.explanation-box p {
+  line-height: 1.5;
+}
+
+.booking-list {
+  padding-left: 1.25rem;
+}
+
+.booking-list li {
+  margin: 0.6rem 0;
+}
+
+footer {
+  color: #64748b;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .page {
+    margin: 0;
+    padding: 1rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row label {
+    flex: 1 1 auto;
+  }
+
+  .row label.inline {
+    align-self: flex-start;
+  }
+
+  button {
+    width: 100%;
+  }
+}
