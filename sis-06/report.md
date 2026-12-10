@@ -152,14 +152,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | Aruzhan, 2 | Booked, seats left 8 | | | | |
-| T2 | boundary | Dana, 1 | Booked, seats left 7 | | | | |
-| T3 | boundary | Timur, 4 | Booked, seats left 3 | | | | |
-| T4 | boundary | Sara, 0 | Choose 1 to 4 seats | | | | |
-| T5 | boundary | Sara, 5 | Choose 1 to 4 seats | | | | |
-| T6 | invalid | empty name, 2 | Enter a name (2-20 letters or digits) | | | | |
-| T7 | repeated | " aruzhan ", 1 | This name already has a booking | | | | |
-| T8 | error | Ali, 4 | Only 3 seats left | | | | |
+| T1 | normal | Aruzhan, 2 | Booked, seats left 8 | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | Pass | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | Pass |
+| T2 | boundary | Dana, 1 | Booked, seats left 7 | `Booked: 1 seat(s) for Dana. Seats left: 7` | Pass | `Booked: 1 seat(s) for Dana. Seats left: 7` | Pass |
+| T3 | boundary | Timur, 4 | Booked, seats left 3 | `Booked: 4 seat(s) for Timur. Seats left: 3` | Pass | `Booked: 4 seat(s) for Timur. Seats left: 3` | Pass |
+| T4 | boundary | Sara, 0 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | Pass | `Choose 1 to 4 seats` | Pass |
+| T5 | boundary | Sara, 5 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | Pass | `Choose 1 to 4 seats` | Pass |
+| T6 | invalid | empty name, 2 | Enter a name (2-20 letters or digits) | `Enter a name (2-20 letters or digits)` | Pass | `Enter a name (2-20 letters or digits)` | Pass |
+| T7 | repeated | " aruzhan ", 1 | This name already has a booking | `This name already has a booking` | Pass | `This name already has a booking` | Pass |
+| T8 | error | Ali, 4 | Only 3 seats left | `Only 3 seats left` | Pass | `Only 3 seats left` | Pass |
 
 ---
 
@@ -290,12 +290,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 8/8 | 8/8 | §5 test table (`T1`–`T8`) and `evidence/code-tests.png` |
+| Customization | Full control over UI layout, styling, buttons (`Book seats`, `Reset list`), and validation logic in code | Limited to cell layout, text messages, and formula conditions (`IF`, `REGEXMATCH`, `SUMPRODUCT`) | `code-demo.png` UI vs. `booking.xlsx` sheet (`A1:H2`, `C2:D30`) |
+| Maintainability | Modular code files with automated unit tests (`availability.test.ts`), easier to refactor and scale | Single long nested formula in column `C` and helper formula in column `D` dragged down to row `30`; editing past rows affects cumulative totals | `C2` formula in `lowcode-rules.png` and §4.3 restrictions |
+| Security controls | Client-side validation and `localStorage` state; no server-side auth or access control | Sheet-level sharing permissions (`Share` settings) and cell/formula visibility; input cells `A:B` are directly editable | `booking.xlsx` share button and open `A:B` input columns |
+| Portability / versioning | Plain text source files and test suites work cleanly with Git diffs, branches, and local runners | CSV export (`bookings.csv`) drops formulas; `.xlsx` and Google Sheets versions require spreadsheet tools and manual exports | `sis-06/lowcode/bookings.csv` and `.xlsx` export steps |
+| Cost | Free local development stack and open-source/standard web tooling | Free Google account (`Google Sheets`), no paid add-ons or built-in AI credits used | §4.1 platform table (`free Google account`, `no` built-in AI) |
 
 ### 8.3 My selection
 
