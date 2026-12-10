@@ -5,7 +5,8 @@ const el = (id) => document.getElementById(id);
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(data) ? data : [];
+    if (!Array.isArray(data)) return [];
+    return data.filter((b) => b && typeof b.name === "string" && Number.isInteger(b.seats) && b.seats >= 1 && b.seats <= 4);
   } catch {
     return [];
   }

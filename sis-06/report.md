@@ -298,7 +298,23 @@ evidence names a file in `code/` or a test case (T1…).
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/validation.js b/sis-06/code/validation.js
+index 561e45d..efd796f 100644
+--- a/sis-06/code/validation.js
++++ b/sis-06/code/validation.js
+@@ -8,9 +8,9 @@ function validateName(raw) {
+ }
+ 
+ function validateSeats(raw) {
+-  const seats = Number(raw.trim());
+-  if (!Number.isInteger(seats) || seats < 1 || seats > 4) {
++  const text = raw.trim();
++  if (!/^[1-4]$/.test(text)) {
+     return { ok: false, error: "Choose 1 to 4 seats" };
+   }
+-  return { ok: true, value: seats };
++  return { ok: true, value: Number(text) };
+ }
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
@@ -316,7 +332,21 @@ The re-test (the real output, or the T-cases run again and their results):
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/ui.js b/sis-06/code/ui.js
+index 6c994df..a9213eb 100644
+--- a/sis-06/code/ui.js
++++ b/sis-06/code/ui.js
+@@ -5,7 +5,8 @@ const el = (id) => document.getElementById(id);
+ function load() {
+   try {
+     const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+-    return Array.isArray(data) ? data : [];
++    if (!Array.isArray(data)) return [];
++    return data.filter((b) => b && typeof b.name === "string" && Number.isInteger(b.seats) && b.seats >= 1 && b.seats <= 4);
+   } catch {
+     return [];
+   }
+(END)
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
