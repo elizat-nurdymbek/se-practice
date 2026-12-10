@@ -15,9 +15,9 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | | |
 | --- | --- |
 | Starting point (`week-12`, `week-11` or `new`) | week-12 |
-| Baseline commit — Part 1, step 5 | |
-| Stack (language, framework, test runner) | |
-| Test command | |
+| Baseline commit — Part 1, step 5 | 5aaf93c |
+| Stack (language, framework, test runner) | TypeScript, React + Vite, Vitest |
+| Test command | npm test |
 | My GitHub username | elizat-nurdymbek |
 | My reviewer's GitHub username (reviews my PR) | Anzaraa |
 | The classmate whose PR I review (GitHub username) | Anzaraa |
@@ -32,15 +32,15 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 
 | | |
 | --- | --- |
-| Setup command in `app/README.md` | |
-| Test command in `app/README.md` | |
-| What `app/.gitignore` excludes | |
+| Setup command in `app/README.md` | npm install |
+| Test command in `app/README.md` | npm test |
+| What `app/.gitignore` excludes | .env, node_modules/, dist/, coverage/ |
 
-The output of `git check-ignore -v week-13/app/.env week-13/app/<your generated folder>`, from the
-repository root:
+The output of `git check-ignore -v week-13/app/.env week-13/app/<your generated folder>`, from the repository root:
 
 ```text
-(paste here)
+week-13/app/.gitignore:1:.env   week-13/app/.env
+week-13/app/.gitignore:2:node_modules/  week-13/app/node_modules
 ```
 
 ### 2.2 The baseline tests
@@ -48,7 +48,20 @@ repository root:
 The test command and its **real** output on the baseline, before any change:
 
 ```text
-(paste here)
+> smart-campus-availability@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/nurdymbekelizat/se-practice/week-13/app
+
+ ✓ src/booking.test.ts (23 tests) 6ms
+ ✓ src/availability.test.ts (33 tests) 7ms
+ ✓ src/explain.test.ts (16 tests) 61ms
+
+ Test Files  3 passed (3)
+      Tests  72 passed (72)
+   Start at  00:43:16
+   Duration  602ms (transform 144ms, setup 0ms, collect 223ms, tests 74ms, environment 0ms, prepare 173ms)
 ```
 
 ---
@@ -59,19 +72,20 @@ The test command and its **real** output on the baseline, before any change:
 
 | | Issue #1 — the message | Issue #2 — the regression test |
 | --- | --- | --- |
-| GitHub number | | |
-| Title | | |
-| Current behaviour | | |
-| Expected behaviour | | |
-| Acceptance criteria | | |
-| Owner (assignee) | | |
-| Labels | | |
-| Status (board column or open / closed) | | |
-| Linked to | | |
+| GitHub number | #18 | #19 |
+| Title | Improve feedback for invalid duration > 120 | Add a regression test for 121 minutes |
+| Current behaviour | For 11:30 and 121 minutes the page shows "The maximum booking duration is 120 minutes." | No test checks the new 121-minute message. |
+| Expected behaviour | The message says the limit (120), the entered duration (121) and what to do. The reason code is still too_long. | A test fails if the message or the reason code changes. |
+| Acceptance criteria | - AC2 duration is > 0 and <= 120 minutes.<br>- AC6 invalid inputs show understandable feedback. | - C3: 121 minutes returns too_long and the message says the limit.<br>- C2: 120 minutes is still available. |
+| Owner (assignee) | elizat-nurdymbek | elizat-nurdymbek |
+| Labels | enhancement | test |
+| Status (board column or open / closed) | open | open |
+| Linked to | #19 | #18 |
 
 ### 3.2 The board
 
 <!-- What evidence/issues.png shows: the board or the list, and where each issue is. Write below this line -->
+The screenshot shows the issue list. Both issues are open, assigned to me and have labels.
 
 ---
 
@@ -113,18 +127,17 @@ One row per commit on the branch. The message is the one you wrote, copied.
 
 ### 5.1 C1–C7, before and after
 
-**Input** and **Expected** come from README §3.4. **Observed:** the reason code, then the message.
-**Verdict** (for the branch): `PASS`, `FAIL` or `NOT RUN`.
+**Input** and **Expected** come from README §3.4. **Observed:** the reason code, then the message. **Verdict** (for the branch): `PASS`, `FAIL` or `NOT RUN`.
 
 | ID | Input | Expected | Before: observed | After: observed | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| C1 | | | | | |
-| C2 | | | | | |
-| C3 | | | | | |
-| C4 | | | | | |
-| C5 | | | | | |
-| C6 | | | | | |
-| C7 | | | | | |
+| C1 | start 11:30, duration 0, unblocked | `invalid_time` | `invalid_time`: Invalid input. Check the time and duration. The booking must end by 24:00. | | |
+| C2 | start 11:30, duration 120, unblocked | `available` | `available`: Room A-101 is available for the selected time. | | |
+| C3 | start 11:30, duration 121, unblocked | `too_long` | `too_long`: The maximum booking duration is 120 minutes. | | |
+| C4 | start 10:30, duration 60, unblocked | `overlap` | `overlap`: Room A-101 is already booked during part of this time. | | |
+| C5 | start 11:30, duration 60, blocked | `room_blocked` | `room_blocked`: Room A-101 is currently blocked and cannot be booked. | | |
+| C6 | start 13:00, duration 60, unblocked | `available` | `available`: Room A-101 is available for the selected time. | | |
+| C7 | check bookings list | `unchanged` | `unchanged`: only B1 10:00-11:00 and B2 14:00-15:00 | | |
 
 ### 5.2 The suite on the branch
 
