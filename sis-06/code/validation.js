@@ -8,9 +8,9 @@ function validateName(raw) {
 }
 
 function validateSeats(raw) {
-  const seats = Number(raw.trim());
-  if (!Number.isInteger(seats) || seats < 1 || seats > 4) {
+  const text = raw.trim();
+  if (!/^[1-4]$/.test(text)) {
     return { ok: false, error: "Choose 1 to 4 seats" };
   }
-  return { ok: true, value: seats };
+  return { ok: true, value: Number(text) };
 }
