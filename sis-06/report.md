@@ -77,21 +77,22 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.js` | Checks the name and the number of seats |
+| Core logic | `code/logic.js`: `book` | Checks duplicates and free seats, makes the new list |
+| User-facing output | `code/ui.js` | Shows messages and the list, saves it in `localStorage` |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+python -m http.server 8000
 ```
 
 ### 3.3 Demonstration
 
-<!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+`evidence/code-demo.png` and `evidence/code-demo-3.png` show successful bookings (`Elya: 2` and `Danial: 3`) with updated seats left (`8 of 10` and `5 of 10`), while `evidence/code-demo-2.png` shows the error message `This name already has a booking` without changing the list.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -100,10 +101,9 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-
+| 1 | prompt | I asked Claude to help me create a simple event seat booking application using HTML and JavaScript. | To understand how to organize the application and implement the booking feature. |
+| 2 | edit | I changed python to python3 in the run command. | I use macOS. |
+| 3 | decision | I decided to use a maximum capacity of 10 seats and allow each booking to reserve 1 to 4 seats. | To keep the booking rules simple and easy to test. |
 ---
 
 ## 4. Task 3 — low-code implementation
