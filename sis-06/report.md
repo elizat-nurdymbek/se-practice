@@ -110,12 +110,10 @@ python -m http.server 8000
 
 ### 4.1 Platform
 
-| | |
-| --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets |
+| Plan (free and its name) | free Google account |
+| Built-in AI used? (`no` / `yes`: what it generated) | no |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `bookings.csv`, `booking.xlsx` |
 
 ### 4.2 Configuration
 
@@ -123,22 +121,26 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | Column A is `Name`, column B is `Seats`. One row is one booking try. |
+| Rules | A nested `IF` formula in column C checks the rules in the contract order. Capacity `10` is in cell `H2`. |
+| Outputs | Column C shows the message. Column D keeps the accepted seats. |
+| Sample data | Fictional names from the test cases T1–T8. |
+| Expressions | `IF`, `REGEXMATCH`, `ISNUMBER`, `SUMPRODUCT`, `SUM` |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| No built-in `Reset list` button in the sheet. | Select and delete the test rows in columns `A:B` (or drag-fill `C2:D2` down again) to clear bookings and reset remaining seats to `10`. |
+| Editing an earlier row in `A` or `B` can change cumulative seat counts and duplicate checks for rows below it. | Enter bookings sequentially from top to bottom and avoid editing past rows once accepted; if a fix is needed, adjust or clear rows from that point downward. |
+| Formulas in columns `C` and `D` must be copied down manually to each new row. | Drag `C2:D2` down through row `30` in advance so new entries are evaluated automatically. |
+| RE2 regular expressions in Google Sheets did not accept `\p{L}\p{N}` inside character classes (`#REF!`). | Use an explicit character range `[A-Za-zА-Яа-яЁё0-9 ]` inside `REGEXMATCH`. |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+- **Mocked / manual reset action:** There is no interactive `Reset list` button; resetting the booking state is simulated by manually clearing input cells `A2:B30`.
 
 ---
 
