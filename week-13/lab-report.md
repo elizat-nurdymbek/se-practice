@@ -95,8 +95,8 @@ The screenshot shows the issue list. Both issues are open, assigned to me and ha
 
 | | |
 | --- | --- |
-| Branch name | |
-| Created from | |
+| Branch name | fix/duration-feedback |
+| Created from | week-13 |
 
 ### 4.2 Its commits
 
@@ -104,22 +104,22 @@ One row per commit on the branch. The message is the one you wrote, copied.
 
 | Commit (short hash) | Message | Issue |
 | --- | --- | --- |
-| | | |
-| | | |
+| 0d8163a | Explain the 120-minute limit for long requests (#18) | #18 |
+| 0ea49e2 | Add regression test for 121 minutes (#19) | #19 |
 
 ### 4.3 The changed files
 
 | File in `app/` | What changed | Issue |
 | --- | --- | --- |
-| | | |
-| | | |
+| src/availability.ts | new message for too_long | #18 |
+| src/duration-message.test.ts | new tests for 121 and 120 minutes | #19 |
 
 ### 4.4 The message, before and after
 
 | | Message for 11:30, 121 min |
 | --- | --- |
-| Before (baseline) | |
-| After (branch) | |
+| Before (baseline) | The maximum booking duration is 120 minutes |
+| After (branch) | 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less. |
 
 ---
 
@@ -131,29 +131,47 @@ One row per commit on the branch. The message is the one you wrote, copied.
 
 | ID | Input | Expected | Before: observed | After: observed | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| C1 | start 11:30, duration 0, unblocked | `invalid_time` | `invalid_time`: Invalid input. Check the time and duration. The booking must end by 24:00. | | |
-| C2 | start 11:30, duration 120, unblocked | `available` | `available`: Room A-101 is available for the selected time. | | |
-| C3 | start 11:30, duration 121, unblocked | `too_long` | `too_long`: The maximum booking duration is 120 minutes. | | |
-| C4 | start 10:30, duration 60, unblocked | `overlap` | `overlap`: Room A-101 is already booked during part of this time. | | |
-| C5 | start 11:30, duration 60, blocked | `room_blocked` | `room_blocked`: Room A-101 is currently blocked and cannot be booked. | | |
-| C6 | start 13:00, duration 60, unblocked | `available` | `available`: Room A-101 is available for the selected time. | | |
-| C7 | check bookings list | `unchanged` | `unchanged`: only B1 10:00-11:00 and B2 14:00-15:00 | | |
+| C1 | start 11:30, duration 0, unblocked | `invalid_time` | `invalid_time`: Invalid input. Check the time and duration. The booking must end by 24:00. | `invalid_time`: Invalid input. Check the time and duration. The booking must end by 24:00. | PASS |
+| C2 | start 11:30, duration 120, unblocked | `available` | `available`: Room A-101 is available for the selected time. | `available`: Room A-101 is available for the selected time. | PASS |
+| C3 | start 11:30, duration 121, unblocked | `too_long` | `too_long`: The maximum booking duration is 120 minutes. | `too_long`: 121 minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.| PASS |
+| C4 | start 10:30, duration 60, unblocked | `overlap` | `overlap`: Room A-101 is already booked during part of this time. | `overlap`: Room A-101 is already booked during part of this time. | PASS |
+| C5 | start 11:30, duration 60, blocked | `room_blocked` | `room_blocked`: Room A-101 is currently blocked and cannot be booked. | `room_blocked`: Room A-101 is currently blocked and cannot be booked. | PASS |
+| C6 | start 13:00, duration 60, unblocked | `available` | `available`: Room A-101 is available for the selected time. | `available`: Room A-101 is available for the selected time. | PASS |
+| C7 | check bookings list | `unchanged` | `unchanged`: only B1 10:00-11:00 and B2 14:00-15:00 | `unchanged`: only B1 10:00-11:00 and B2 14:00-15:00 | PASS |
 
 ### 5.2 The suite on the branch
 
 The regression test (file and test name):
 
 <!-- e.g. src/request.test.ts, "C3: 121 minutes is too_long and says the limit". Write below this line -->
+src/duration-message.test.ts, "C3: 121 minutes is too_long and says the limit"
 
 The test command and its **real** output on the branch:
 
 ```text
-(paste here)
+> smart-campus-availability@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/nurdymbekelizat/se-practice/week-13/app
+
+ ✓ src/booking.test.ts (23 tests) 3ms
+ ✓ src/duration-message.test.ts (2 tests) 2ms
+ ✓ src/availability.test.ts (33 tests) 6ms
+ ✓ src/explain.test.ts (16 tests) 58ms
+
+ Test Files  4 passed (4)
+      Tests  74 passed (74)
+   Start at  01:17:50
+   Duration  395ms (transform 135ms, setup 0ms, collect 213ms, tests 69ms, environment 0ms, prepare 241ms)
+
 ```
 
 ### 5.3 Before and after
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
+evidence/before.png shows the old message for 11:30 and 121 minutes. 
+evidence/after.png shows the new message. The reason code is too_long in both.
 
 ---
 
