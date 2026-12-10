@@ -152,14 +152,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | Aruzhan, 2 | Booked, seats left 8 | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | Pass | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | Pass |
-| T2 | boundary | Dana, 1 | Booked, seats left 7 | `Booked: 1 seat(s) for Dana. Seats left: 7` | Pass | `Booked: 1 seat(s) for Dana. Seats left: 7` | Pass |
-| T3 | boundary | Timur, 4 | Booked, seats left 3 | `Booked: 4 seat(s) for Timur. Seats left: 3` | Pass | `Booked: 4 seat(s) for Timur. Seats left: 3` | Pass |
-| T4 | boundary | Sara, 0 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | Pass | `Choose 1 to 4 seats` | Pass |
-| T5 | boundary | Sara, 5 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | Pass | `Choose 1 to 4 seats` | Pass |
-| T6 | invalid | empty name, 2 | Enter a name (2-20 letters or digits) | `Enter a name (2-20 letters or digits)` | Pass | `Enter a name (2-20 letters or digits)` | Pass |
-| T7 | repeated | " aruzhan ", 1 | This name already has a booking | `This name already has a booking` | Pass | `This name already has a booking` | Pass |
-| T8 | error | Ali, 4 | Only 3 seats left | `Only 3 seats left` | Pass | `Only 3 seats left` | Pass |
+| T1 | normal | Aruzhan, 2 | Booked, seats left 8 | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | PASS | `Booked: 2 seat(s) for Aruzhan. Seats left: 8` | PASS |
+| T2 | boundary | Dana, 1 | Booked, seats left 7 | `Booked: 1 seat(s) for Dana. Seats left: 7` | PASS | `Booked: 1 seat(s) for Dana. Seats left: 7` | PASS |
+| T3 | boundary | Timur, 4 | Booked, seats left 3 | `Booked: 4 seat(s) for Timur. Seats left: 3` | PASS | `Booked: 4 seat(s) for Timur. Seats left: 3` | PASS |
+| T4 | boundary | Sara, 0 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | PASS | `Choose 1 to 4 seats` | PASS |
+| T5 | boundary | Sara, 5 | Choose 1 to 4 seats | `Choose 1 to 4 seats` | PASS | `Choose 1 to 4 seats` | PASS |
+| T6 | invalid | empty name, 2 | Enter a name (2-20 letters or digits) | `Enter a name (2-20 letters or digits)` | PASS | `Enter a name (2-20 letters or digits)` | PASS |
+| T7 | repeated | " aruzhan ", 1 | This name already has a booking | `This name already has a booking` | PASS | `This name already has a booking` | PASS |
+| T8 | error | Ali, 4 | Only 3 seats left | `Only 3 seats left` | PASS | `Only 3 seats left` | PASS |
 
 ---
 
@@ -170,17 +170,106 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 How you made sure the assistant made no automatic changes, and what it was given:
 
 <!-- Write below this line -->
+I used a read-only review prompt and provided the assistant with the contents of `index.html`, `validation.js`, `logic.js`, and `ui.js`. I explicitly instructed it not to edit, rewrite, create, or delete any files. I asked it only to analyze correctness, security, maintainability, testing, and failure handling, and to report possible issues with explanations and verification steps. After the review, I checked `git status --short` to verify that no project files had been automatically changed.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+I have a small Event Seat Booking application built with HTML and JavaScript. Please review the code below as a software engineering reviewer.
+
+**Important: READ-ONLY REVIEW**
+- Do not edit, rewrite, create, or delete any files.
+- Do not suggest that you apply changes automatically.
+- Only analyze the code and report your findings.
+- If you are unsure whether something is a real problem, say so.
+
+Please review these five areas:
+
+1. **Correctness:** Do the booking rules work correctly? Check name validation, seat validation, duplicate names, and the maximum capacity of 10 seats.
+2. **Security:** Check user input handling, possible XSS issues, and localStorage usage.
+3. **Maintainability:** Is the code structure clear? Are responsibilities separated properly?
+4. **Testing:** What important normal, boundary, invalid, repeated, or error cases are missing?
+5. **Failure handling:** What happens if localStorage is unavailable, contains invalid data, or saving fails?
+
+For each finding, provide:
+- A short description of the possible issue.
+- The affected file and relevant code section.
+- Why it could be a problem.
+- A simple way to verify whether it is a real issue.
+
+Separate confirmed problems from possible concerns. Do not claim that you ran tests unless you actually ran them.
+
+At the end, provide a short overall assessment. Do not modify the code.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+1. Correctness
+Finding 1 — Unexpected numeric formats are accepted
+- File: validation.js
+- Code: const seats = Number(raw.trim());
+- Issue: Number() accepts formats such as "2e0" and "0x2". These are converted to the number 2 and pass the integer check.
+- Why it matters: The application may accept input formats that users do not expect in a seat booking form.
+- How to verify: Try entering 2e0 and 0x2 in the Seats field.
+Finding 2 — Stored booking data is not fully validated
+- File: ui.js
+- Code: return Array.isArray(data) ? data : [];
+- Issue: The application checks whether the stored value is an array, but does not validate the objects inside it.
+- Why it matters: Invalid entries may cause incorrect seat calculations or errors during rendering.
+- How to verify: Place an invalid entry such as null inside the sis06-bookings localStorage value, then reload the page.
+2. Security
+Finding 3 — User-provided names are displayed safely
+- File: ui.js
+- Code: li.textContent = \$: $`;`
+- Observation: The application uses textContent instead of innerHTML to display booking information.
+- Assessment: This is a good security practice because user-provided text is treated as text rather than HTML.
+- How to verify: Enter a nickname containing HTML-like characters and check that it is displayed as text.
+Finding 4 — Browser storage is not protected from manual modification
+- File: ui.js
+- Code: localStorage.getItem(KEY)
+- Issue: Users can modify localStorage through browser developer tools.
+- Why it matters: A user can change booking information or seat counts locally.
+- Assessment: This is a limitation of the current client-side design. The application has no server-side database or trusted booking authority.
+- How to verify: Inspect and modify the sis06-bookings value in browser developer tools.
+3. Maintainability
+Finding 5 — Code responsibilities are separated
+- Files: validation.js, logic.js, ui.js
+- Observation: Input validation, booking rules, and user interface operations are separated into different files.
+- Assessment: This structure makes the application easier to understand and maintain.
+- Possible improvement: Add automated tests for validateName, validateSeats, and book.
+4. Testing
+Finding 6 — Automated tests are not included in the provided code
+- Files: All JavaScript files
+- Issue: The provided code does not include automated test files.
+- Why it matters: Manual testing may not detect regressions after code changes.
+- How to verify: Inspect the project directory for test files and test commands.
+Important cases to test include:
+- Empty nickname.
+- Nickname with leading and trailing spaces.
+- Duplicate nickname with different letter case.
+- Seat values 0, 5, and 2.5.
+- Booking when only 3 seats remain.
+- Invalid data stored in localStorage.
+5. Failure handling
+Finding 7 — Reset does not check whether saving succeeds
+- File: ui.js
+- Code:
+  bookings = [];
+  save();
+  show("List cleared", false);
+- Issue: The application displays "List cleared" even if save() returns false.
+- Why it matters: The old booking list may remain in localStorage and reappear after reloading the page.
+- How to verify: Make localStorage unavailable, click Reset list, and reload the page.
+Finding 8 — A booking remains in memory when saving fails
+- File: ui.js
+- Code: bookings = result.bookings; followed by const saved = save();
+- Issue: The application updates the in-memory booking list before checking whether saving succeeds.
+- Why it matters: The page may show a booking that will disappear after a reload. The message does indicate that it was not saved, but the displayed state can still be confusing.
+- How to verify: Make localStorage unavailable, try to book seats, and compare the current page with the page after reloading.
+
+Overall assessment
+The application has a clear structure and implements the main booking rules in a separate logic file. Using textContent is a good practice for displaying user input safely. However, there are weaknesses in stored-data validation and failure handling. In particular, the Reset operation does not check whether saving succeeds, and the application does not validate individual entries loaded from localStorage. Automated tests would also improve confidence in the implementation. The application is suitable for a small local demonstration, but it should not be treated as a reliable multi-user booking system.
 ```
 
 ### 6.2 The findings, investigated
@@ -191,11 +280,14 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Seats accepts 2e0 and 0x2 | correctness | Typed 2e0 and 0x2 in Seats | Defect | `code/validation.js:11`, both were booked as 2 seats |
+| 2 | Stored data is not fully checked | failure handling | Put `[null]` in localStorage, reloaded | Defect | `code/ui.js:8`, `TypeError` at `b.seats` |
+| 3 | Names are shown safely | security | Stored name `<b>test</b>`, reloaded | Not a defect | `code/ui.js:35`, shown as text; this is not a defect |
+| 4 | User can edit localStorage | security | Changed seats to 100 | Defect | `code/ui.js:8`, page showed `Seats left: -90 of 10` |
+| 5 | Code is separated into files | maintainability | Opened `code/` | Observation | `validation.js`, `logic.js`, `ui.js` |
+| 6 | No automated tests | testing | Looked in `code/` | Gap | No test files in `code/` |
+| 7 | Reset does not check saving | failure handling | Blocked `setItem`, Reset, reload | Defect | `code/ui.js:51`, `List cleared` was shown, but old booking came back after reload |
+| 8 | Unsaved booking stays on screen | failure handling | Blocked `setItem`, booked, reload | Defect | `code/ui.js:44`, `"not saved"` shown, booking gone after reload |
 
 ### 6.3 The first fix
 
