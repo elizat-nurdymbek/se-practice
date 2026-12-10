@@ -291,9 +291,9 @@ evidence names a file in `code/` or a test case (T1…).
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #1
 
-**What I changed, and why:**
+**What I changed, and why:** In `sis-06/code/validation.js` (`validateSeats`), I trimmed the raw input and replaced numeric parsing (`Number(...)` + range/integer check) with a strict single-digit regex `/^[1-4]$/` before converting to `Number(text)`. This prevents non-decimal number formats such as scientific notation (`2e0`) and hexadecimal literals (`0x2`) from being accepted as `2` seats while keeping valid `1–4` inputs working.
 
 The diff (`git diff`), or `not feasible` and why:
 
@@ -320,14 +320,16 @@ index 561e45d..efd796f 100644
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+Re-test after reload:
+- Entered `2e0` in Seats -> rejected with "Choose 1 to 4 seats" (not booked)
+- Entered `0x2` with another name in Seats -> rejected with "Choose 1 to 4 seats" (not booked)
 ```
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #2
 
-**What I changed, and why:**
+**What I changed, and why:** In sis-06/code/ui.js (load), after checking Array.isArray(data), I added .filter(...) so only non-null objects with a string name and an integer seats count from 1 to 4 are kept. This prevents TypeError crashes when malformed entries like [null] are stored in localStorage and reloaded.
 
 The diff (`git diff`), or `not feasible` and why:
 
@@ -352,7 +354,9 @@ index 6c994df..a9213eb 100644
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+Re-test in Safari Console:
+- Ran: localStorage.setItem("sis06-bookings","[null]"); location.reload()
+- Console output: no TypeError; page rendered cleanly with invalid entry filtered out
 ```
 
 ---
@@ -363,10 +367,10 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | Booking records (names and seat counts), remaining seat capacity (10 seats total, 1–4 per booking), status/error messages, and state integrity (`localStorage` in `code/` and the Google Sheet in `lowcode/`). |
+| Trust boundaries | In `code/`: user form inputs (`Name`, `Seats`) and `localStorage` data cross into client-side validation (`validation.js`), booking logic (`logic.js`), and DOM rendering (`ui.js`). In `lowcode/`: cell inputs cross into Google Sheets formula evaluation and sharing/access controls. |
+| Attack surfaces | In `code/`: `Name` and `Seats` fields, `Book seats` and `Reset list` buttons, and browser `localStorage` (`sis06-bookings`). In `lowcode/`: editable sheet cells and `Share` / `General access` permissions. |
+| Likely misuse | Requesting `< 1` or `> 4` seats or unusual inputs (`2e0`, `0x2`, `-1`), reusing names across entries, exceeding the `10`-seat total, editing `localStorage` directly (e.g., `100` seats or `[null]`), or tampering with cells/formulas in the sheet. |
 
 ### 7.2 Inspection
 
@@ -374,24 +378,26 @@ The re-test (the real output, or the T-cases run again and their results):
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | Long name and seats `-1` in both versions | `ok` | Error messages shown, nothing booked |
+| Injection or XSS | `<script>alert(1)</script>` in `Name`; `textContent` in `ui.js`; `grep` | `ok` | Name rejected, no alert, no `innerHTML` or `eval` |
+| Permissions | Edited `sis06-bookings` in the browser | `issue` | `Seats left: -90 of 10` before Fix 2; the user can still edit the list |
+| Public sharing | Google Sheets `Share` -> `General access` | | |
+| Secrets | `grep` in `code/` and `lowcode/` | `ok` | No matches |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | Static checking of source code without running the app, looking for unsafe patterns or hardcoded secrets. | Ran `grep` on `sis-06/code` for `innerHTML`, `eval(`, `document.write` and on `sis-06/code` and `sis-06/lowcode` for secret/token keywords. | No dangerous sinks or hardcoded secrets found. |
+| DAST | Dynamic testing of the running app and sheet by entering invalid or hostile inputs through the UI. | Applied hostile input to my own app and my own sheet: `<script>alert(1)</script>`, a 200-character string, and `-1` seats (plus `=1+1` in Sheets). | All rejected (error messages shown, no script executed, nothing booked). |
+| SCA | Reviewing external libraries and dependencies included in the project for known vulnerabilities. | Inspected `sis-06/code/index.html` to check linked scripts and external dependencies. | Only the three local JS files (`validation.js`, `logic.js`, `ui.js`) are linked; no third-party dependencies. |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+I used Claude in a web chat. It could read the text that I sent. It wrote and ran code in its own temporary environment, not on my computer, and it had no access to my repository. I copied the files myself. The app does not call any AI model, so text typed by a user in the app does not reach a model as instructions. If I paste user text or code comments into a chat for review, a model could read them as instructions.
 
 ---
 
