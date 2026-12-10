@@ -179,15 +179,30 @@ evidence/after.png shows the new message. The reason code is too_long in both.
 
 | | |
 | --- | --- |
-| Pull request URL | |
-| Base ← compare | |
-| Title | |
-| Issues linked | |
+| Pull request URL | https://github.com/elizat-nurdymbek/se-practice/pull/20 |
+| Base ← compare | week-13 ← fix/duration-feedback |
+| Title | Explain the 120-minute limit for long requests |
+| Issues linked | #18, #19 |
 
 The description as it stands on GitHub, pasted:
 
 ```text
-(paste here)
+## Problem
+The message for 121 minutes did not show the entered duration or say what to do. Issues: #18, #19.
+
+## Changed files
+- src/availability.ts: new message for too_long
+- src/duration-message.test.ts: tests for 121 and 120 minutes
+
+## Test evidence
+npm test: 74 passed, 0 failed.
+C1-C7: reason codes are the same before and after. Only the C3 message changed.
+
+## Risks
+The message has the number 120 as text. If the limit changes, the message must change too. validation.ts still has the old message, but the page does not show it.
+<img width="815" height="816" alt="before" src="https://github.com/user-attachments/assets/64b2b535-e31e-4b60-92ce-feaac5faecbb" />
+<img width="896" height="756" alt="after" src="https://github.com/user-attachments/assets/8fb2bc2d-732c-40b2-94ad-6344aaf3dd9c" />
+
 ```
 
 ---
@@ -198,7 +213,7 @@ The description as it stands on GitHub, pasted:
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | |
+| Reviewer (GitHub username) | Anzaraa |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
@@ -235,13 +250,143 @@ Copy each comment as written. **Changed:** what you changed in reply, or `no` an
 What you sent, exactly (and what you attached: the diff):
 
 ```text
-(paste here)
+Review this pull request diff in read-only mode: do not rewrite or modify any file. Review it three times, as three reviewers: a security reviewer (permissions, secrets, input risks), a performance reviewer (unnecessary work, regressions) and a test reviewer (missing cases, weak assertions). For each finding give the file and line, a severity (high, medium or low) and the evidence.
+week-13/evidence/fix.diff
+As the performance reviewer, is there any low-severity finding in this diff? Give the file, line and evidence. If there is none, say so.
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+# **Pull Request Review — Week 13**
+
+Read-only review
+
+3 independent reviewers
+
+Reviewed the supplied diff three times, focusing on security, performance, and test quality. No files were modified.
+
+## **1. Security reviewer**
+
+Focus: permissions, secrets, input validation, and unsafe input handling.
+
+No high-severity findings
+
+| File and line        | Severity | Finding                                                                         |
+| -------------------- | -------- | ------------------------------------------------------------------------------- |
+| `availability.ts:93` | Low      | User-provided `durationMinutes` is interpolated directly into an error message. |
+
+**Evidence:**
+
+```
+failed.message = `${request.durationMinutes} minutes is too long: ...`;
+```
+
+The value comes from the request. Its validation happens before this branch, which reduces the risk. However, the implementation should rely on the validated numeric value when constructing user-facing messages.
+
+No exposed secrets, permission changes, or authentication weaknesses were identified in the supplied diff.
+
+## **2. Performance reviewer**
+
+Focus: unnecessary work, efficiency, and possible regressions.
+
+No actionable findings
+
+Observations:
+
+- The additional conditional executes only when validation fails.
+- No loops, additional network requests, or expensive computations were introduced.
+- The existing availability-checking flow remains unchanged after successful validation.
+- Creating a result object and updating its message introduces negligible overhead.
+
+No performance regression was identified.
+
+## **3. Test reviewer**
+
+Focus: missing test cases, boundary conditions, and assertion quality.
+
+1 finding
+
+| File and line                   | Severity | Finding                                          |
+| ------------------------------- | -------- | ------------------------------------------------ |
+| `duration-message.test.ts:5–19` | Low      | Test coverage is limited to two duration values. |
+
+**Evidence:**
+
+The tests currently cover:
+
+- 121 minutes → `too_long`.
+- 120 minutes → `available`.
+
+Missing useful test cases:
+
+1. A duration below 120 minutes.
+2. A negative duration.
+3. Zero duration.
+4. Other validation failures should retain their original messages.
+5. A substantially larger duration should still produce the expected validation result.
+
+Additionally, the 120-minute test checks only `reasonCode`, not the complete result or message.
+
+These cases would make the new behavior more reliable.
+
+## **Final review summary**
+
+# **2 findings**
+
+# **0**
+
+High
+
+# **0**
+
+Medium
+
+# **2**
+
+Low
+
+| Reviewer    | Result        |
+| ----------- | ------------- |
+| Security    | 1 low finding |
+| Performance | No findings   |
+| Tests       | 1 low finding |
+
+**Additional code-quality observation:** `availability.ts:88` has inconsistent indentation around the validation condition. This is a formatting issue, not a functional defect.
+
+### **Recommendation**
+
+No blocking findings identified
+
+The change appears small and focused. I would recommend addressing the input-message concern and adding a few boundary and regression tests before merging.
+
+**Review mode:** Read-only. No changes, commits, or file modifications performed.
+
+### **Performance review — additional pass**
+
+1 low-severity finding
+
+| File and line                           | Severity | Finding                                         |
+| --------------------------------------- | -------- | ----------------------------------------------- |
+| `week-13/app/src/availability.ts:91–93` | Low      | Unnecessary intermediate variable and mutation. |
+
+**Evidence:**
+
+```
+const failed = result(validation.reasonCode);
+
+if (validation.reasonCode === 'too_long') {
+  failed.message = `...`;
+}
+
+return failed;
+```
+
+The result object is created and then mutated to update its message. This could be simplified by constructing the result with the final message directly, avoiding the extra mutation.
+
+**Impact:** Negligible runtime impact; primarily a minor code-efficiency and readability concern.
+
+No other unnecessary computational work was identified.
 ```
 
 ### 8.2 The findings, classified
@@ -251,9 +396,9 @@ The answer, unedited:
 
 | Reviewer | Finding | File and line | Severity | Classification | What I checked |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| security | The duration from the user goes directly into the message. | src/availability.ts:92 | low | unsupported | The line exists, but I found no risk. validation.ts rejects values that are not positive whole numbers before this code. React shows the message as plain text. |
+| performance | An extra variable is created and its message is changed after that. | src/availability.ts:89-92 | low | confirmed | I read these lines and saw the variable failed and the change of its message. The effect on speed is very small, so I did not change the code. |
+| tests | Tests for values below 120, zero and negative values are missing. | src/duration-message.test.ts:5-19 | low | unsupported | availability.test.ts already tests 30, 0, -10 and 30.5 minutes. I checked it with grep. All 74 tests passed. |
 
 ---
 
@@ -264,28 +409,231 @@ The answer, unedited:
 What you sent, exactly (the deck's prompt, then the file list and test command you gave it):
 
 ```text
-(paste here)
+Draft a bounded background-agent task for a 121-minute validation test. Use an isolated feature branch and fictional test data only. Allow only repository inspection, focused edits and local tests. Return a diff, test output and a reviewable PR description. Require human approval before merge; do not deploy.
+
+Project files: src/availability.ts, src/validation.ts, src/availability.test.ts, src/booking.test.ts, src/explain.test.ts, src/duration-message.test.ts, package.json
+Test command: npm test
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+# Background Agent Task — 121-Minute Validation Test
+
+## 1. Objective
+
+Run a bounded 121-minute validation task on the existing booking and availability codebase.
+
+Inspect the relevant implementation, identify validation-related issues, make focused corrections where justified, and verify the results using local tests.
+
+The goal is to produce a reviewable change, not to complete unrestricted development.
+
+## 2. Time Limit
+
+- Maximum runtime: **121 minutes**.
+- Start the timer when repository inspection begins.
+- Stop all work when the time limit expires.
+- Do not extend the task automatically.
+- Report unfinished work and remaining risks honestly.
+
+## 3. Git Isolation
+
+- Create and work exclusively on a new feature branch.
+- Do not work directly on `main`, `master`, or another shared branch.
+- Preserve the existing working tree and unrelated changes.
+- Do not rewrite existing commit history.
+- Do not force-push.
+- Do not merge the feature branch.
+
+Suggested branch name:
+
+`feature/121-minute-validation-test`
+
+## 4. Permitted Repository Scope
+
+Only inspect or make focused edits to these files:
+
+- `src/availability.ts`
+- `src/validation.ts`
+- `src/availability.test.ts`
+- `src/booking.test.ts`
+- `src/explain.test.ts`
+- `src/duration-message.test.ts`
+- `package.json`
+
+Do not modify other repository files.
+
+Permitted activities:
+
+1. Inspect the relevant source code and tests.
+2. Identify validation defects and missing test coverage.
+3. Make minimal, justified changes.
+4. Add or update focused test cases.
+5. Run local tests using the existing project setup.
+6. Inspect the resulting Git diff.
+7. Prepare a reviewable PR description.
+
+## 5. Test Data Restrictions
+
+Use fictional test data only.
+
+- Do not use real customer information.
+- Do not use real booking records.
+- Do not access production databases.
+- Do not use real API credentials or secrets.
+- Do not introduce personal or sensitive information into test fixtures.
+- Use synthetic dates, names, booking identifiers, and availability values.
+
+## 6. Strict Permission Boundaries
+
+The agent is authorized to perform only:
+
+- Repository inspection.
+- Focused edits within the seven authorized files.
+- Local test execution.
+- Local Git operations necessary for the isolated feature branch and diff.
+
+The agent must NOT:
+
+- Deploy or publish anything.
+- Merge the feature branch.
+- Push changes to a remote repository.
+- Modify CI/CD configuration.
+- Access production environments.
+- Modify databases or external services.
+- Install additional dependencies without explicit human approval.
+- Modify unrelated application functionality.
+- Delete unrelated files or user changes.
+- Change security or permission boundaries.
+- Commit secrets or credentials.
+
+If a task requires an action outside these boundaries, stop and request human approval.
+
+## 7. Validation Procedure
+
+Run the following command:
+
+`npm test`
+
+Validation must include:
+
+- Existing tests.
+- New or updated validation tests.
+- Availability behavior.
+- Booking behavior.
+- Explanation behavior.
+- Duration-message behavior.
+
+Check for:
+
+- Incorrect acceptance of invalid input.
+- Incorrect rejection of valid input.
+- Missing boundary-condition tests.
+- Unexpected behavior changes.
+- Weak assertions.
+- Unnecessary implementation complexity.
+
+Do not weaken, delete, or skip existing tests merely to obtain a passing result.
+
+If tests fail, report the exact failure and distinguish pre-existing failures from failures introduced by the changes where possible.
+
+## 8. Completion Criteria
+
+The task is complete only when:
+
+- The work is isolated on the feature branch.
+- All modifications are within the authorized scope.
+- The final diff is available.
+- `npm test` has been executed.
+- Test results are reported accurately.
+- Remaining issues and risks are documented.
+- A reviewable PR description is prepared.
+
+A passing test suite is not automatic proof that the implementation is correct.
+
+## 9. Required Deliverables
+
+Return the following:
+
+### A. Change Summary
+- Files inspected.
+- Files modified.
+- Problems identified.
+- Corrections implemented.
+- Any intentionally unresolved issues.
+
+### B. Git Diff
+Provide the complete reviewable diff.
+
+Include the branch name and confirm that no merge or deployment occurred.
+
+### C. Test Output
+Provide:
+- Exact command executed.
+- Complete relevant test output.
+- Pass/fail counts, if available.
+- Any errors or warnings.
+- Known limitations.
+
+### D. Pull Request Description
+
+Use this structure:
+
+**Title:** Focused validation improvements — 121-minute test
+
+**What I changed**
+- Summarize the implementation changes.
+- Explain the validation behavior affected.
+
+**Tests**
+- Command: `npm test`
+- Results: actual execution results.
+
+**Risks**
+- Remaining edge cases.
+- Potential regressions.
+- Areas requiring manual verification.
+
+**Scope and safety**
+- Isolated feature branch.
+- Fictional test data only.
+- No production access.
+- No deployment.
+- No merge performed.
+
+**Human review required**
+- Review the complete diff.
+- Verify test results.
+- Approve explicitly before any merge.
+
+## 10. Final Stop Condition
+
+At the end of 121 minutes, stop execution and return all available deliverables.
+
+**Human approval is mandatory before merging.**
+
+The agent must not merge, deploy, publish, or independently expand the task scope under any circumstances.
+
+The final output must clearly state one of:
+
+- READY FOR HUMAN REVIEW
+- INCOMPLETE — HUMAN REVIEW REQUIRED
+- BLOCKED — HUMAN DECISION REQUIRED
 ```
 
 ### 9.2 My background-agent task
 
 | | |
 | --- | --- |
-| Goal (the issue) | |
-| Allowed files | |
-| Allowed commands | |
-| Runtime limit | |
-| Sandbox | |
-| Forbidden | |
-| Must return | |
-| Human approval | |
-| Rollback | |
+| Goal (the issue) | Issue #19: add a regression test for the 121-minute message |
+| Allowed files | week-13/app/src/duration-message.test.ts |
+| Allowed commands | git status, git diff, git checkout -b, git add, git commit, git push (agent branch only), npm test |
+| Runtime limit | 15 minutes |
+| Sandbox | separate copy of the repository, branch agent/121-test, fictional data only, no secrets |
+| Forbidden | secrets, production access, deployment, new dependencies, direct push or merge into main or week-13 |
+| Must return | branch, diff, test logs, pull request |
+| Human approval | my reviewer approves the PR before merge |
+| Rollback | close the PR and delete the branch; after a merge, git revert -m 1 <merge commit> |
 
 ### 9.3 The merge gate
 
