@@ -20,7 +20,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Low-code platform and plan | Google Sheets, free Google account |
 | Assistant (tool) | Claude |
 | Exact model (with its version, or `not displayed`) | Claude Sonnet 5.5|
-| Environment (OS, browser, editor, runtime versions) | |
+| Environment (OS, browser, editor, runtime versions) | macOS, Visual Studio Code, Python 3.13.1, git 2.53.0 |
 
 ---
 
@@ -30,6 +30,11 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 <!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
      and what is out of scope. Write below this line -->
+My app is a small seat booking page for a free student event. The user is a student who wants to reserve seats for himself and his friends. The organizer has only 10 seats, so the app must not accept more bookings than that. Without the app, people write messages in a chat, and the organizer counts seats by hand. It is easy to make a mistake or to count one person two times.
+
+The app has one feature: book 1 to 4 seats. The user writes a nickname and a number of seats. The app checks the input. If it is correct, the app saves the booking and shows how many seats are left. If it is not correct, the app shows a clear error message and does not change the list.
+
+In scope: input checks, the seat limit, the duplicate name check, and the list of bookings. Out of scope: accounts, passwords, payments, cancelling one booking, and a shared server database. All names are fictional.
 
 ### 2.2 Acceptance criteria
 
@@ -38,27 +43,29 @@ and one `failure`.
 
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | When I enter a valid nickname and book 2 seats, I see a "Booked" message, and the booking is added to the list. | normal | Book 2 seats with the name Aruzhan. |
+| AC2 | When I enter a valid nickname and book 1 seat, I see a "Booked" message, and the number of available seats decreases by 1. | normal | Book 1 seat with the name Dana. |
+| AC3 | When I enter an empty nickname, I see an error message, and the booking list stays unchanged. | invalid input | Try to book 2 seats without a nickname. |
+| AC4 | When I enter 0 or 5 seats, I see "Choose 1 to 4 seats", and the booking list stays unchanged. | invalid input | Try to book 0 seats and then 5 seats. |
+| AC5 | When I enter a nickname that already has a booking, I see "This name already has a booking", and the booking list stays unchanged. | failure | Book seats with Aruzhan, then try again with " aruzhan ". |
+| AC6 | When I try to book more seats than are available, I see an "Only X seats left" message, and the booking list stays unchanged. | failure | Leave 3 seats available and try to book 4 seats. |
 
 ### 2.3 Feature contract
 
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | Name: text, 2-20 letters, digits or spaces (outer spaces are removed). Seats: whole number from 1 to 4. |
+| Outputs | Booked: N seat(s) for NAME. Seats left: X, or one error message |
+| Rules | Checked in this order: name, seats, same name again (any letter case), free seats. Total capacity is 10. An error changes nothing. |
+| Error feedback | Enter a name (2-20 letters or digits); Choose 1 to 4 seats; This name already has a booking; Only X seats left. |
 
 Example data, at least three rows:
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | Aruzhan, 2 (empty list) | Booked: 2 seat(s) for Aruzhan. Seats left: 8 |
+| 2 | Sara, 5 | Choose 1 to 4 seats |
+| 3 | empty name, 2 | Enter a name (2-20 letters or digits) |
 
 ---
 
@@ -143,14 +150,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | Aruzhan, 2 | Booked, seats left 8 | | | | |
+| T2 | boundary | Dana, 1 | Booked, seats left 7 | | | | |
+| T3 | boundary | Timur, 4 | Booked, seats left 3 | | | | |
+| T4 | boundary | Sara, 0 | Choose 1 to 4 seats | | | | |
+| T5 | boundary | Sara, 5 | Choose 1 to 4 seats | | | | |
+| T6 | invalid | empty name, 2 | Enter a name (2-20 letters or digits) | | | | |
+| T7 | repeated | " aruzhan ", 1 | This name already has a booking | | | | |
+| T8 | error | Ali, 4 | Only 3 seats left | | | | |
 
 ---
 
