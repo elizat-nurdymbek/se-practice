@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Seat Booking</title>
+<style>
+  body{font-family:Verdana,sans-serif;background:#eef3f1;color:#17302b;max-width:26rem;margin:2rem auto;padding:0 1rem}
+  h1{font-size:1.5rem}
+  label{display:block;margin-top:1rem}
+  input{width:100%;box-sizing:border-box;padding:.6rem;font:inherit;border:2px solid #5b7a73;border-radius:4px}
+  button{margin-top:1rem;margin-right:.5rem;padding:.6rem 1rem;font:inherit;background:#17624f;color:#fff;border:0;border-radius:4px;cursor:pointer}
+  button.secondary{background:#5b6663}
+  #message{margin-top:1rem;font-weight:bold;min-height:1.5rem}
+  #message.error{color:#a1260d}
+</style>
+</head>
+<body>
+  <h1>Event Seat Booking</h1>
+  <p id="left"></p>
+  <label for="name">Nickname (fictional)</label>
+  <input id="name" autocomplete="off">
+  <label for="seats">Seats (1–4)</label>
+  <input id="seats" inputmode="numeric" autocomplete="off">
+  <button id="book">Book seats</button>
+  <button id="reset" class="secondary">Reset list</button>
+  <p id="message" role="status"></p>
+  <ul id="list"></ul>
+  <script src="validation.js"></script>
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
