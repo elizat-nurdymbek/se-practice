@@ -118,7 +118,7 @@ The commit you pushed for each checkpoint, and what changed since the previous o
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
+| CP1 Requirements | 2026-12-12 | c7ce393 | none | Wrote §2 (baseline, FR, NFR, stories, AC, backlog) and §3 (content and privacy). |
 | CP2 Design | | | | |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
