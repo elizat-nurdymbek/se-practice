@@ -233,16 +233,18 @@ Approve: the change is small and correct, and my comments are non-blocking sugge
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | |
+| The pull request I reviewed (URL) | https://github.com/Anzaraa/se-practice/pull/21 |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | The message says "or split the booking". Can a student really book 121 minutes as two bookings? Maybe the second part overlaps another booking. Is this advice always correct? | You're right: splitting is not always possible, the second part can overlap another booking (e.g. B2 14:00-15:00), so the advice could mislead. I removed it. The message is now "121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less." C3 and C3b were updated; npm test: 68 passed. | yes, a9f1a2b |
+| 2 | The test checks only 121. Did you try another value like 150, to be sure the message shows the entered number and not a fixed 121? | Good point: with only 121 a hard-coded "121 minutes" would also pass. I added test C3b: 11:30 + 150 min -> too_long, and the message starts with "150 minutes is too long". npm test: 68 passed. | yes, c185dc3 |
+| 3 | toBe already checks the full message, so are the two toContain lines needed? | You're right: toBe already pins the whole sentence, so the two toContain lines could never fail on their own. I removed them in the latest commit. The test still checks too_long and the exact message, which names 121 and the 120 limit. npm test: 67 passed. | yes, eacdf03 |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- My justification, as I wrote it on the PR. Write below this line -->
+Approve: my three comments are fixed, only the too_long message changed, and all 68 tests pass.
 
 ---
 
@@ -644,36 +646,47 @@ The final output must clearly state one of:
 
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
-| Issue is clear and linked to the PR | | |
-| Diff is focused; no secrets or unrelated changes | | |
-| Required tests pass and evidence is visible | | |
-| Reviewer questions are answered | | |
-| Human reviewer approves before merge | | |
+| Issue is clear and linked to the PR | yes | #18 and #19 are in the PR #20 description |
+| Diff is focused; no secrets or unrelated changes | yes | fix.diff has only 2 files in app/ |
+| Required tests pass and evidence is visible | yes | npm test: 75 passed |
+| Reviewer questions are answered | yes | 4 comments answered on PR #20 |
+| Human reviewer approves before merge | yes | Anzaraa approved PR #20 |
 
-**Decision:** MERGED / NO MERGE
+**Decision:** MERGED 
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | |
-| Blocker and next step (if NO MERGE) | |
+| Merge commit (if merged) | 5757898 |
+| Blocker and next step (if NO MERGE) | none |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-(paste here)
+*   5757898 (HEAD -> week-13, origin/week-13) Merge pull request #20 from elizat-nurdymbek/fix/duration-feedback
+|\  
+| * 943b5fd (origin/fix/duration-feedback, fix/duration-feedback) Add message and rule order checks from review (#19)
+| * 0ea49e2 Add regression test for 121 minutes (#19)
+| * 0d8163a Explain the 120-minute limit for long requests (#18)
+* | c7b1152 week-13: add human review
+* | 97b985a week-13: add AI review and agent task
+* | ac7f511 week-13: add test evidence and diff
+|/  
+* 963afeb week-13: add issues and baseline evidence
+* 5aaf93c week-13: baseline with README and .gitignore
+* be6df04 (origin/main, origin/HEAD, main) setup: add repository information
 ```
 
 ### 9.4 The evidence trace
 
 | | |
 | --- | --- |
-| Issue IDs | |
-| Branch | |
-| Commit IDs | |
-| Pull request | |
-| Reviewer | |
-| Test result | |
-| Final merge status | |
+| Issue IDs | #18, #19 |
+| Branch | fix/duration-feedback |
+| Commit IDs | 0d8163a, 0ea49e2, 943b5fd |
+| Pull request | #20 |
+| Reviewer | Anzaraa |
+| Test result | 75 passed, 0 failed |
+| Final merge status | MERGED |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
