@@ -85,8 +85,14 @@ export function checkAvailability(
   // Validate input first. Validation order preserves SC1 and SC2.
   const validation = validateAvailabilityInput(request);
 
-  if (!validation.valid) {
-    return result(validation.reasonCode);
+    if (!validation.valid) {
+    const failed = result(validation.reasonCode);
+
+    if (validation.reasonCode === 'too_long') {
+      failed.message = `${request.durationMinutes} minutes is too long: a booking can last at most 120 minutes. Choose 120 or less.`;
+    }
+
+    return failed;
   }
 
   const { start, end } = validation.value;
