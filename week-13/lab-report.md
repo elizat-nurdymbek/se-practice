@@ -2,7 +2,7 @@
 
 **Name:** Elizat Nurdymbek
 **Group:** Monday 16-19
-**Date:** 2025-12-11
+**Date:** 2026-12-11
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -79,7 +79,7 @@ The test command and its **real** output on the baseline, before any change:
 | Acceptance criteria | - AC2 duration is > 0 and <= 120 minutes.<br>- AC6 invalid inputs show understandable feedback. | - C3: 121 minutes returns too_long and the message says the limit.<br>- C2: 120 minutes is still available. |
 | Owner (assignee) | elizat-nurdymbek | elizat-nurdymbek |
 | Labels | enhancement | test |
-| Status (board column or open / closed) | open | open |
+| Status (board column or open / closed) | cloded | closed |
 | Linked to | #19 | #18 |
 
 ### 3.2 The board
@@ -180,7 +180,7 @@ evidence/after.png shows the new message. The reason code is too_long in both.
 | | |
 | --- | --- |
 | Pull request URL | https://github.com/elizat-nurdymbek/se-practice/pull/20 |
-| Base ← compare | week-13 ← fix/duration-feedback |
+| base ← compare | week-13 ← fix/duration-feedback |
 | Title | Explain the 120-minute limit for long requests |
 | Issues linked | #18, #19 |
 
@@ -422,7 +422,7 @@ Test command: npm test
 
 The answer, unedited:
 
-```text
+````text
 # Background Agent Task — 121-Minute Validation Test
 
 ## 1. Objective
@@ -624,7 +624,7 @@ The final output must clearly state one of:
 - READY FOR HUMAN REVIEW
 - INCOMPLETE — HUMAN REVIEW REQUIRED
 - BLOCKED — HUMAN DECISION REQUIRED
-```
+````
 
 ### 9.2 My background-agent task
 
@@ -694,7 +694,9 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 | The checker could not recognize all required setup information and GitHub usernames in the expected format. |
+| L6 | The checker could not recognize the base and compare branch information in Section 6. | 
+| L10 | The checker could not recognize the background-agent answer in Section 9.1, although the prompt and answer are included. | 
 
 ---
 
@@ -709,3 +711,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
+Anzaraa's comment 3 made me change my tests. She asked if the message for 120 minutes was still correct. I added a test to check that 120 minutes is available and shows the correct message. In comment 4, she also suggested checking validation order. I added a test in commit 943b5fd to check that a past time with 121 minutes returns `past_time`, not `too_long`. Without this review, I could miss a problem with validation order. The application could show the wrong error message to the user. I learned that code review helps find small problems before merging the code.
