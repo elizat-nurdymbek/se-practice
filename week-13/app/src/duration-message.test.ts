@@ -17,5 +17,13 @@ describe('duration feedback', () => {
     const result = checkAvailability({ ...base, durationMinutes: 120 });
 
     expect(result.reasonCode).toBe('available');
+    expect(result.message).toBe('Room A-101 is available for the selected time.');
+  });
+
+  it('past time is checked before too_long', () => {
+    const result = checkAvailability({ ...base, start: '08:00', durationMinutes: 121 });
+
+    expect(result.reasonCode).toBe('past_time');
+    expect(result.message).toBe('The start time must be in the future. Choose a later time.');
   });
 });
