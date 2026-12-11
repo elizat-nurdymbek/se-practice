@@ -106,6 +106,7 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- |
 | 0d8163a | Explain the 120-minute limit for long requests (#18) | #18 |
 | 0ea49e2 | Add regression test for 121 minutes (#19) | #19 |
+| 943b5fd | Add message and rule order checks from review (#19) | #19 |
 
 ### 4.3 The changed files
 
@@ -156,15 +157,14 @@ The test command and its **real** output on the branch:
  RUN  v3.2.7 /Users/nurdymbekelizat/se-practice/week-13/app
 
  ✓ src/booking.test.ts (23 tests) 3ms
- ✓ src/duration-message.test.ts (2 tests) 2ms
- ✓ src/availability.test.ts (33 tests) 6ms
- ✓ src/explain.test.ts (16 tests) 58ms
+ ✓ src/duration-message.test.ts (3 tests) 2ms
+ ✓ src/availability.test.ts (33 tests) 4ms
+ ✓ src/explain.test.ts (16 tests) 56ms
 
  Test Files  4 passed (4)
-      Tests  74 passed (74)
-   Start at  01:17:50
-   Duration  395ms (transform 135ms, setup 0ms, collect 213ms, tests 69ms, environment 0ms, prepare 241ms)
-
+      Tests  75 passed (75)
+   Start at  19:33:12
+   Duration  407ms (transform 140ms, setup 0ms, collect 218ms, tests 66ms, environment 0ms, prepare 266ms)
 ```
 
 ### 5.3 Before and after
@@ -195,7 +195,7 @@ The message for 121 minutes did not show the entered duration or say what to do.
 - src/duration-message.test.ts: tests for 121 and 120 minutes
 
 ## Test evidence
-npm test: 74 passed, 0 failed.
+npm test: 75 passed, 0 failed.
 C1-C7: reason codes are the same before and after. Only the C3 message changed.
 
 ## Risks
@@ -219,12 +219,15 @@ Copy each comment as written. **Changed:** what you changed in reply, or `no` an
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Instead of creating the result and then mutating it with failed.message = ..., could result() accept an optional message argument? Mutating the returned object is risky if result() ever returns a shared or frozen object, and it makes the code harder to follow. | Good idea. Now result() creates a new object every time, so changing the message is safe. I did not change it, because I want to keep this PR small. | no, to keep the PR small |
+| 2 | The limit 120 is hardcoded in the message text. If the max duration changes (e.g. to 90), the validation and the message can get out of sync. Could we build the message from the same constant the validation uses, like MAX_DURATION_MINUTES? | I agree, this is a risk. I wrote it in the PR description. A constant like MAX_DURATION_MINUTES needs changes in the validation too, so I will leave it for a next task. | no, for a next task |
+| 3 | This test checks reasonCode only. Should it also assert that result.message is undefined (or absent) for a valid 120-minute booking, so we know the too_long message doesn't leak into successful results? | The message is not undefined for a valid booking, it is the "available" message. I added a check for this exact text in commit 943b5fd | yes, 943b5fd |
+| 4 | The tests cover 120 and 121, which is a good boundary check. Would it make sense to add a case for an invalid input that should fail earlier (e.g. SC1/SC2 from the comment in the source), to confirm that validation order is preserved and the too_long message only appears for too_long? | Good point. I added a test: a past time with 121 minutes still returns past_time. Commit 943b5fd. | yes, 943b5fd |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
+Approve: the change is small and correct, and my comments are non-blocking suggestions about the hardcoded limit and an extra test case.
 
 ### 7.2 The review I gave
 
