@@ -41,10 +41,10 @@
 
   function apply() {
     if (!data) return;
-    var nodes = document.querySelectorAll('[data-i18n], [data-i18n-placeholder], [data-i18n-aria]');
+    var nodes = document.querySelectorAll('[data-i18n], [data-i18n-placeholder], [data-i18n-aria], [data-i18n-alt]');
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
-      var attrs = ['data-i18n', 'data-i18n-placeholder', 'data-i18n-aria'];
+      var attrs = ['data-i18n', 'data-i18n-placeholder', 'data-i18n-aria', 'data-i18n-alt'];
       for (var a = 0; a < attrs.length; a++) {
         var key = node.getAttribute(attrs[a]);
         if (!key) continue;
@@ -53,7 +53,10 @@
         if (attrs[a] === 'data-i18n') {
           node.textContent = value;
         } else {
-          node.setAttribute(attrs[a] === 'data-i18n-aria' ? 'aria-label' : 'placeholder', value);
+          var target = attrs[a] === 'data-i18n-aria' ? 'aria-label'
+           : attrs[a] === 'data-i18n-alt' ? 'alt'
+           : 'placeholder';
+           node.setAttribute(target, value);
         }
       }
     }
@@ -81,8 +84,43 @@
     resolveReady(current);
   }
 
+    function updateLinks() {
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var link = links[i];
+      var base = link.getAttribute('data-base-href');
+      if (base === null) {
+        base = link.getAttribute('href');
+        /* only internal pages: no scheme, no protocol-relative URL, ends with .html */
+        if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(base)) continue;
+        if (!/\.html([?#]|$)/i.test(base)) continue;
+        link.setAttribute('data-base-href', base);
+      }
+
+      var hash = '';
+      var rest = base;
+      var hashIndex = rest.indexOf('#');
+      if (hashIndex !== -1) {
+        hash = rest.slice(hashIndex);
+        rest = rest.slice(0, hashIndex);
+      }
+
+      var query = '';
+      var queryIndex = rest.indexOf('?');
+      if (queryIndex !== -1) {
+        query = rest.slice(queryIndex + 1);
+        rest = rest.slice(0, queryIndex);
+      }
+
+      var params = new URLSearchParams(query);
+      params.set('lang', current); /* current is always from the whitelist */
+      link.setAttribute('href', rest + '?' + params.toString() + hash);
+    }
+  }
+
   function load(lang) {
     current = lang;
+    updateLinks();
     fetch('lang/' + lang + '.json')
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);

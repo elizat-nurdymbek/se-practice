@@ -18,9 +18,15 @@
     input.setAttribute('aria-invalid', 'true');
   }
 
-  function clearError(input, box) {
-    box.textContent = '';
-    box.hidden = true;
+  function showError(input, errorEl, message) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearError(input, errorEl) {
+    errorEl.textContent = '';
+    errorEl.hidden = true;
     input.removeAttribute('aria-invalid');
   }
 

@@ -574,3 +574,11 @@ a:hover {
     transition: none !important;
   }
 }
+
+.portrait {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
