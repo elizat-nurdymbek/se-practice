@@ -475,7 +475,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | https://elizat-portfolio.freepage.cc/index.html?lang=en |
+| Public URL (https://…) | https://elizat-portfolio.freepage.cc/ |
 | Final commit | 18d38b2 |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-12 |
