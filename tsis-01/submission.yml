@@ -25,7 +25,7 @@ assistant:
 
 site:                           # exactly as in report.md section 9.1
   url: https://elizat-portfolio.freepage.cc/                         # https://your-name.infinityfreeapp.com  - HTTPS, no student ID
-  final_commit: 18d38b2                # the commit the release was built from
+  final_commit: d8feb8f                # the commit the release was built from
   release_tag:  tsis-01-release"                # e.g. tsis-01-release
   launch_date: 2026-12-12                  # YYYY-MM-DD
   languages: [kk, ru, en]                 # the language codes of the site, e.g. [kk, ru, en]
