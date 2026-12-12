@@ -476,7 +476,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://elizat-portfolio.freepage.cc/index.html?lang=en |
-| Final commit | |
+| Final commit | 18d38b2 |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-12 |
 | Hosting limitations | none observed |
@@ -500,7 +500,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | none |
 
 ---
 
