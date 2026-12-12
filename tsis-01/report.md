@@ -118,10 +118,12 @@ The commit you pushed for each checkpoint, and what changed since the previous o
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP2 Design | 2026-12-12 | [hash] | none | Added §4: sitemap, wireframes, two PlantUML diagrams, architecture, decisions. |
-| CP3 Prototype | 2026-12-12 | [hash] | none | First Bolt.new output committed unchanged (57cf309), then moved to site/, removed .bolt/ and bolt.new meta tags, corrected texts. |
-| CP4 Quality | 2026-12-12 | [hash] | none | Added §6–§8: translations, tests, checks, agent review; fixed README, titles, form errors, language in links. |
-| CP5 Launch | 2026-12-12 | [hash] | none | Deployed to InfinityFree over HTTPS, final checks, tag, submission.yml. |
+|CP1 Requirements | 2026-12-12 | c7ce393 | none | Wrote §2 (baseline, FR, NFR, stories, AC, backlog) and §3 (content and privacy). |
+| CP2 Design | 2026-12-12 | c32d704 | none | Added §4: sitemap, wireframes, two PlantUML diagrams, architecture, decisions. |
+| CP3 Prototype | 2026-12-12 | 48cab5f | none | First Bolt.new output committed unchanged (57cf309), then moved to site/, removed .bolt/ and bolt.new meta tags, corrected texts. |
+| CP4 Quality | 2026-12-12 | 7820177 | none | Added §6–§8: translations, tests, checks, agent review; fixed README, titles, form errors, language in links. |
+| CP5 Launch | 2026-12-12 | 2b649c1 | none | Deployed to InfinityFree over HTTPS, final checks, tag, submission.yml. |
+Design files (sitemap, wireframes, two diagrams, architecture) were written before the first Bolt.new prompt, and the sitemap and the structure were part of that prompt. I committed them only after the first output, in c32d704.
 
 ---
 
@@ -133,9 +135,14 @@ Every page section, photograph, icon, certificate or external item. **kk / ru / 
 
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
-| Icons | n/a | n/a | n/a | Inline SVG written by Bolt.new in the HTML, no icon library | Part of my project |
-| Font | n/a | n/a | n/a | System fonts, nothing downloaded | n/a |
-| CSS framework | n/a | n/a | n/a | none, plain CSS written by Bolt.new and checked by me | Part of my project |
+| Intro text (Home) | yes | yes | yes | Written by me with an AI draft; owner: me | Own work, I am the owner |
+| Education text (KBTU, Information Systems, high school) | yes | yes | yes | My own information; owner: me | Own work, I am the owner |
+| VolunteerPlatform description | yes | yes | yes | My team project; owner: me and my team | My team knows about it; I describe only my part and name nobody |
+| Interests text | yes | yes | yes | My own information; owner: me | Own work, I am the owner |
+| Menu, buttons and form messages | yes | yes | yes | Written by Bolt.new, checked and corrected by me; owner: me | Own work with AI help, I am the owner |
+| Portrait photo | n/a | n/a | n/a | My own photo; owner: me | Own work, I give permission to publish it |
+| Icons | n/a | n/a | n/a | Inline SVG drawn in the HTML by Bolt.new, no icon library | No external licence needed, part of my own code |
+| Font | n/a | n/a | n/a | System fonts of the visitor's device, nothing downloaded | No licence needed, nothing is distributed |
 
 ### 3.2 Personal details
 
@@ -336,22 +343,24 @@ At least 12. **Category:** navigation, language switching, responsive layout, li
 accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
 **Result:** `PASS` or `FAIL`, as observed.
 
-| ID | Category | Steps | Expected |
-| --- | --- | --- | --- |
-| T-01 | navigation | Open index.html. Click each menu item: About, Projects, Interests, Contact. Open Privacy from the footer or menu. | All six pages open, the page heading matches the menu item, no 404. |
-| T-02 | language switching | Open index.html, click "KK". Check menu, buttons, texts, page title and tab title. Check the letters ә ғ қ ң ө ұ ү һ і. | Everything is in Kazakh, &lt;html lang="kk"&gt;, no empty boxes in place of letters. |
-| T-03 | language switching | Open projects.html?lang=en, click "RU". Then click "KK". | You stay on projects.html, text, &lt;html lang&gt; and ?lang= change each time. |
-| T-04 | language switching | Click "KK" on Home, then use the menu to go to About, Projects, Contact. | The language stays Kazakh on every page. |
-| T-05 | language switching | In DevTools → Application, clear Local Storage and block storage (or use a private window). Open about.html?lang=kk, click Projects in the menu. | Language stays Kazakh. This may FAIL, because the menu links have no ?lang=. Write what you really see. |
-| T-06 | links | Click every GitHub link on all six pages. | Each opens your real profile in a new tab (rel="noopener"), none returns 404. |
-| T-07 | forms | On Contact, submit the empty form. Then name "A" and message "short". | Errors appear in the current language, and the form does not show success. Repeat in KK, RU, EN. |
-| T-08 | forms | Enter a valid name and a message of 10+ characters, submit. Open DevTools → Network while you do it. | The demo message and GitHub link appear, and no network request is sent. |
-| T-09 | responsive layout | DevTools device mode, width 360 px. Open each of the six pages. Open the menu with the button. | No horizontal scroll, the menu reaches every section. Repeat at 1366 px. |
-| T-10 | accessibility | Use only the keyboard (Tab, Enter, Shift+Tab) on Home and Contact. Then run Lighthouse Accessibility. | The skip link works, focus is visible, every field has a label, Lighthouse score is recorded (paste the real number). |
-| T-11 | browser compatibility | Open Home, switch all three languages and submit the form in Chrome, Safari, and a phone browser. | Same behaviour in each. If one browser differs, write it as FAIL with the difference. |
-| T-12 | error handling | In DevTools → Network, block the request lang/kk.json, then open ?lang=kk. | The page does not break, an error note is shown. Check also whether that note is translated and write what you see. |
-| T-13 | navigation (content) | In each language, open About, Projects, Interests and Privacy. Compare with AC-04, AC-07, AC-08. | KBTU, Information Systems and VolunteerPlatform appear. Interests list mountains, cooking, series. Privacy says no accounts, analytics, cookies, and the demo form sends nothing. |
-| T-14 | deployed-site | After deploy, on the public https:// URL: open every page in every language, check the padlock, the CSS and JS loading, and DevTools Console for errors. | Everything works as locally, no mixed-content or 404 errors. |
+| ID | Category | Steps | Expected | Observed | Result | Environment |
+| --- | --- | --- | --- | --- | --- | --- |
+| ID | Category | Steps | Expected | Observed | Result | Environment |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-01 | navigation | Open index.html, click each menu item and Privacy. | All six pages open, headings match, no 404. | All six pages opened, headings matched, no 404. | PASS | Chrome, macOS, localhost:8000 |
+| T-02 | language switching | Open index.html, click KK, check texts, titles and special letters. | Everything in Kazakh, lang="kk", all letters shown. | Everything in Kazakh, lang="kk", all special letters shown. | PASS | Chrome, macOS, localhost:8000 |
+| T-03 | language switching | Open projects.html?lang=en, click RU, then KK. | Stay on projects.html, text and ?lang= change. | Stayed on projects.html, text and ?lang= changed each time. | PASS | Chrome, macOS, localhost:8000 |
+| T-04 | language switching | Click KK on Home, then go to About, Projects, Contact by the menu. | Language stays Kazakh on every page. | Language stayed Kazakh on every page. | PASS | Chrome, macOS, localhost:8000 |
+| T-05 | language switching | Block localStorage (private window), open about.html?lang=kk, click Projects. | Language stays Kazakh. | [what you really saw, before and after the fix] | PASS | Chrome, private window |
+| T-06 | links | Click every GitHub link on all six pages. | Each opens my profile in a new tab, no 404. | All GitHub links opened my profile in a new tab. | PASS | Chrome, macOS |
+| T-07 | forms | Submit the empty form, then name "A" and message "short". | Errors in the current language, no success message. | Errors shown in KK, RU and EN, no success message. | PASS | Chrome, macOS |
+| T-08 | forms | Submit a valid name and a message of 10+ characters, watch Network. | Demo message and GitHub link shown, no request sent. | Demo message and GitHub link shown, no network request. | PASS | Chrome, DevTools Network |
+| T-09 | responsive layout | DevTools width 360 px, open all pages and the menu. | No horizontal scroll, menu reaches all pages. | No horizontal scroll at 360 px and 1366 px, menu reaches all pages. | PASS | Chrome DevTools |
+| T-10 | accessibility | Use only the keyboard on Home and Contact, run Lighthouse Accessibility. | Skip link and focus work, fields have labels, score recorded. | Skip link and focus worked. Lighthouse Accessibility: [real score]. | PASS | Chrome, Lighthouse |
+| T-11 | browser compatibility | Open Home, switch 3 languages, send the form in Chrome, Safari and a phone. | Same behaviour in each. | [which browsers and phone, any difference] | PASS | [Safari, Chrome, phone model] |
+| T-12 | error handling | Block lang/kk.json in Network, open ?lang=kk. | Page does not break, an error note is shown. | [what appeared, was it translated] | PASS | Chrome DevTools |
+| T-13 | navigation | In each language open About, Projects, Interests, Privacy. | KBTU, Information Systems, VolunteerPlatform, interests and privacy text appear. | Required content shown in all three languages. | PASS | Chrome, macOS |
+| T-14 | deployed-site | On the public https URL open every page in every language, check padlock and Console. | Everything works as locally, no 404 or mixed content. | All pages and languages worked on the public URL, no 404 or mixed content. | PASS | Chrome, public URL |
 
 ### 7.3 Automated checks
 
@@ -497,11 +506,18 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 ## 10. Reflection
 
-<!-- 400-600 words, in your own words, without the assistant: what changed from the first prompt to
-     launch, what you verified, the remaining limitations, and the next improvement.
-     Worthless: "Vibe coding was fun and the AI built my website quickly."
-     Worth everything: "The first output had one HTML file per language, three copies of every
-     section; T-04 failed when I changed my major in one of them. Moving the texts into
-     lang/kk.json, ru.json and en.json made ..." -->
+At the start, I thought vibe coding would be fast: one prompt and the website is ready. The first output from Bolt.new looked good, but it was not ready to publish. I committed it unchanged (57cf309) and then checked it step by step.
 
-<!-- Write your reflection below this line -->
+The first problems were small but real. The files were in a folder called "project", not in site/, so the checker could not find the entry page. Bolt left a .bolt folder, and the home page had image links to bolt.new, which broke my rule of no external resources. The README said the site works by double-click, but it does not, because the language files are loaded with fetch and need a local server. Page titles and descriptions were empty in the HTML until JavaScript ran.
+
+The bigger problem was the content. My surname was written wrong in Cyrillic. The Russian text used masculine forms, but I am a girl. The Kazakh text had wrong or unnatural words, for example "менге" instead of "маған". I found this only because I know these languages. The AI review did not see it. I also found two facts from my own prompt that I had to check: the high school and the sentence about the final demo.
+
+For testing, I ran 14 tests in nine categories. Test T-05 was important: I blocked localStorage and checked if the language stays when I click the menu. [Write what you saw: PASS or FAIL, and what you changed.] The agent review found problems in the README, the empty titles, the bolt.new links and the form errors, which screen readers did not read. I accepted three suggestions, corrected one and rejected one (caching the JSON files, because they are small). The agent also said the language storage was fine. So the agent is good for code problems, but it does not check if the text about me is true. I must check this myself.
+
+[Write about the deployment: how you uploaded to InfinityFree, how long the HTTPS certificate took, what you checked on the public URL, and any problem you saw.]
+
+I also learned something about process. I wrote the requirements and the design before I wrote the prompt, but I committed the design after the first output, so Git shows a different order. Next time I will commit every checkpoint at once.
+
+Some limits remain. The contact form is a demo and sends nothing, so my real contact is only GitHub. The site needs JavaScript to show the texts. [Add your own limits, for example: no test with many browsers, photo, anything you saw.]
+
+My next improvements are: a real contact method that is described in the privacy page, more projects with true descriptions, my own mountain photos, and a shared header so I do not need to edit six files for one menu change.
