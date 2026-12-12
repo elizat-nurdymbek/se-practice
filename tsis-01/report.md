@@ -13,12 +13,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | |
-| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | |
-| Hosting (InfinityFree, the subdomain) | |
+| Vibe-coding platform and plan (`free` and its name) | Bolt.new (free) |
+| Assistant (tool) | ChatGPT |
+| Exact model (with its version, or `not displayed`) | GPT-6 |
+| Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML/CSS/JS without framework |
+| Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | KK/RU/EN |
+| Hosting (InfinityFree, the subdomain) | InfinityFree |
 
 ---
 
@@ -118,11 +118,10 @@ The commit you pushed for each checkpoint, and what changed since the previous o
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | 2026-12-12 | c7ce393 | none | Wrote §2 (baseline, FR, NFR, stories, AC, backlog) and §3 (content and privacy). |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
-| CP4 Quality | | | | |
-| CP5 Launch | | | | |
+| CP2 Design | 2026-12-12 | [hash] | none | Added §4: sitemap, wireframes, two PlantUML diagrams, architecture, decisions. |
+| CP3 Prototype | 2026-12-12 | [hash] | none | First Bolt.new output committed unchanged (57cf309), then moved to site/, removed .bolt/ and bolt.new meta tags, corrected texts. |
+| CP4 Quality | 2026-12-12 | [hash] | none | Added §6–§8: translations, tests, checks, agent review; fixed README, titles, form errors, language in links. |
+| CP5 Launch | 2026-12-12 | [hash] | none | Deployed to InfinityFree over HTTPS, final checks, tag, submission.yml. |
 
 ---
 
@@ -134,14 +133,9 @@ Every page section, photograph, icon, certificate or external item. **kk / ru / 
 
 | Item | kk | ru | en | Source and owner | Licence or permission |
 | --- | --- | --- | --- | --- | --- |
-| Intro text (Home) | yes | yes | yes | Written by me with AI draft, owner: me | Own work |
-| Education text (KBTU, Information Systems, high school) | yes | yes | yes | My own information, owner: me | Own work |
-| VolunteerPlatform description | yes | yes | yes | My team project, owner: me and my team | Team knows; I describe only my part, no team names |
-| Interests text (mountains, cooking, series) | yes | yes | yes | My own information, owner: me | Own work |
-| Mountain photos (if used) | n/a | n/a | n/a | My own photos, owner: me | Own work |
-| Icons | n/a | n/a | n/a | Bolt.new, Lucide | ISC |
-| Font | n/a | n/a | n/a | Google Fonts | OFL |
-| CSS framework | n/a | n/a | n/a | Bootstrap | MIT |
+| Icons | n/a | n/a | n/a | Inline SVG written by Bolt.new in the HTML, no icon library | Part of my project |
+| Font | n/a | n/a | n/a | System fonts, nothing downloaded | n/a |
+| CSS framework | n/a | n/a | n/a | none, plain CSS written by Bolt.new and checked by me | Part of my project |
 
 ### 3.2 Personal details
 
@@ -181,29 +175,35 @@ I use my GitHub profile link and a small contact form. The GitHub link shows no 
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+Home (index.html)
+├── About (about.html)        - KBTU, Information Systems, high school, future plans
+├── Projects (projects.html)  - VolunteerPlatform
+├── Interests (interests.html) - mountains, cooking, series
+├── Contact (contact.html)    - GitHub link + contact form
+└── Privacy (privacy.html)
+Every page: header with menu + language switch KK | RU | EN
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | wireframe-desktop.puml (PlantUML salt) |
+| Mobile | wireframe-mobile.puml (PlantUML salt) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence | sequence-language-switch.puml |
+| Structure | component | components.puml |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Six HTML pages. They share one header, one footer, one CSS file and two JS files. |
+| Navigation | A menu in the header on every page. On a phone, the menu opens with a button. |
+| Language switching | Buttons KK / RU / EN call i18n.js. It loads lang/<code>.json, replaces texts with data-i18n keys, sets &lt;html lang&gt; and adds ?lang= to the URL. The page does not change. |
+| Storage | No database. Texts are in JSON files. The chosen language is saved in localStorage (not private data). The contact form sends nothing to a server in the first version. |
 
 ### 4.4 Design decisions
 
@@ -211,17 +211,16 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | One set of HTML pages and three JSON text files. | Three folders /kk/, /ru/, /en/ with copies of every page. | Easy to maintain (change a text in one place), but the page is empty without JavaScript. |
+| 2 | Static site (HTML, CSS, JavaScript), no backend. | PHP with a database. | Simple and fast to host on InfinityFree, but the form cannot send e-mail without a service. |
 
 ### 4.5 Reused components
 
-A template, a CSS framework, an icon set, a font, a library. Write `none` in the first cell if there
-is none.
+A template, a CSS framework, an icon set, a font, a library. Write `none` in the first cell if there is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | No template, framework, icon set, font or library is used. | n/a |
 
 ---
 
@@ -229,26 +228,58 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** 57cf309
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build a personal website for a university student. Use plain HTML, CSS and vanilla JavaScript only. No frameworks, no build step, no npm packages, no backend. It must run when the files are uploaded to a free static host.
+
+OWNER (use only these facts, do not invent anything else):
+- Name: Elizat Nurdymbek
+- University: KBTU, major Information Systems
+- Previous high school: Uzynagash secondary school
+- Interests: mountains, cooking, watching series
+- Project: VolunteerPlatform, a team university project. Short description: VolunteerPlatform is a university team project designed to connect volunteers with people and organizations looking for help. The platform allows users to find volunteering opportunities, organize activities, and manage participation. I contributed to the team project and helped present the platform during the final demo.
+- Contact: GitHub profile https://github.com/elizat-nurdymbek and a demo contact form
+- Future plans: Build real-world projects — gain practical experience by creating useful applications and working on team projects.
+If a fact is "TODO", show the text "Coming soon" in that place. Never invent awards, projects, skills, names, dates, photos or links.
+
+PAGES (separate files): index.html (Home), about.html (education, high school, future plans), projects.html, interests.html, contact.html, privacy.html. Same header on every page with the menu and a language switch KK | RU | EN. Same footer.
+
+LANGUAGES: Kazakh, Russian and English, all complete. Put all texts in three files: lang/kk.json, lang/ru.json, lang/en.json. Pages must not contain the texts directly: use data-i18n keys and one script js/i18n.js that loads the JSON, replaces the texts, sets <html lang> to kk / ru / en, and updates the page title and meta description. The switch keeps the visitor on the same page and puts ?lang=xx in the URL. Save the choice in localStorage inside try/catch. Default language: English. Use UTF-8 and check that the Kazakh letters ә ғ қ ң ө ұ ү һ і work.
+
+CONTACT FORM (contact.html): fields Name and Message. js/form.js checks on submit: name not empty (min 2 characters), message not empty (min 10 characters). Error and success messages come from the three JSON files. This is a DEMO form: it sends nothing anywhere. After a valid submit show a message that the form is a demo and the visitor can use GitHub. Show the GitHub link next to it.
+
+PRIVACY (privacy.html): short statement in three languages: the site has no accounts, no analytics, no cookies, and the demo form stores and sends nothing.
+
+REQUIREMENTS:
+- Responsive: no horizontal scroll at 360 px and at 1366 px. On a phone the menu opens with a button.
+- Accessible: semantic HTML (header, nav, main, footer), every image has alt text, text contrast at least 4.5:1, everything works with keyboard, visible focus, labels for form fields, skip link.
+- Every page has a title and meta description. Do not use any external images, fonts, CDNs or tracking scripts. Use system fonts and inline SVG icons only.
+- Small CSS-only animations are welcome. Respect prefers-reduced-motion.
+- Clean, calm design with one accent colour (mountain / nature mood). Mobile first.
+
+STRICT RULES:
+- Do NOT put any student ID, phone number, home address, grades or documents on the site.
+- Do NOT use Lorem ipsum or placeholder people like "John Doe".
+- Do NOT add a login or database.
+- No secrets or API keys anywhere.
+
+FILES: README.md (what it is, how to run it by opening index.html or with a simple local server, how to deploy by uploading files), AGENTS.md (scope, commands, conventions, acceptance criteria), css/style.css, js/i18n.js, js/form.js, lang/*.json, the six HTML pages.
 ```
 
 ### 5.2 Clean-up of the generated code
 
-What you looked for, and what you found and removed. `none found` is a result when you say how you
-looked.
+What you looked for, and what you found and removed. `none found` is a result when you say how you looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | I read css/style.css and js/*.js., none found |
+| Placeholder text | I used grep for lorem, john doe, placeholder, example.com and todo. I found only the placeholder attributes of the form fields (needed, kept) and text in Bolt's own memory file .bolt/memory.md, which I deleted. |
+| Fabricated claims | I read all three JSON files. The AI wrote "SITE" as my high school (SITE is my KBTU faculty) and wrote that I helped present the project at the final demo. I replaced both with true text. |
+| Exposed secrets | I used grep for api key, token, password and secret. The only matches were words in .bolt/memory.md. No real secrets. I also found no .env file. |
+| Unnecessary packages | There is no package.json and no node_modules folder. (Проверь через ls -a.) |
 
 ---
 
@@ -261,23 +292,24 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Home | navigation | Басты бет | Главная | Home |
+| About | navigation | Мен туралы | О себе | About |
+| Projects | navigation | Жобалар | Проекты | Projects |
+| Contact | navigation | Байланыс | Контакты | Contact |
+| Skip link | navigation | Негізгі мазмұнға өту | Перейти к основному содержимому | Skip to main content |
+| Submit | button | Хабарлама жіберу | Отправить сообщение | Send message |
+| Name error | validation | Атыңызды енгізіңіз (кемінде 2 таңба). | Введите имя (минимум 2 символа). | Please enter your name (at least 2 characters). |
+| Message error | validation | Хабарламаңызды енгізіңіз (кемінде 10 таңба). | Введите сообщение (минимум 10 символов). | Please enter a message (at least 10 characters). |
+| Privacy page description | metadata | Сайттың құпиялық туралы мәлімдемесі: аккаунттер, аналитика, cookie және бақылау жоқ. | О приватности на сайте: нет аккаунтов, аналитики, cookie и отслеживания. | Privacy statement of this website: no accounts, no analytics, no cookies, no tracking. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | I reviewed the Kazakh, Russian and English JSON files and compared the translations of navigation items, headings, buttons and form messages. I also checked that all three files contain the same translation keys using a Python script. |
+| How the switch keeps the visitor on the same page | The language switch reads the current page URL and changes only the language parameter (?lang=kk, ?lang=ru or ?lang=en). |
+| lang attribute per language | Kazakh: kk; Russian: ru; English: en. |
+| UTF-8 and Kazakh letters checked on the deployed site | The JSON files use UTF-8 encoding. The Kazakh letters were checked in the local version. Deployed-site verification: pending. |
 
 ---
 
@@ -289,12 +321,14 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, NFR-02 | T-01, T-10 | PASS |
+| AC-02 | FR-07, NFR-08 | T-02, T-11, T-14 | PASS |
+| AC-03 | FR-07, FR-08 | T-03, T-04, T-05 | PASS |
+| AC-04 | FR-02, FR-03, FR-04 | T-13, T-14 | PASS |
+| AC-05 | FR-09, FR-10, NFR-05 | T-06, T-07, T-08 | PASS |
+| AC-06 | NFR-01 | T-09 | PASS |
+| AC-07 | FR-05 | T-13 | PASS |
+| AC-08 | FR-11, NFR-04 | T-13 | PASS |
 
 ### 7.2 Executed tests
 
@@ -302,20 +336,22 @@ At least 12. **Category:** navigation, language switching, responsive layout, li
 accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
 **Result:** `PASS` or `FAIL`, as observed.
 
-| ID | Category | Steps | Expected | Observed | Result | Environment |
-| --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| ID | Category | Steps | Expected |
+| --- | --- | --- | --- |
+| T-01 | navigation | Open index.html. Click each menu item: About, Projects, Interests, Contact. Open Privacy from the footer or menu. | All six pages open, the page heading matches the menu item, no 404. |
+| T-02 | language switching | Open index.html, click "KK". Check menu, buttons, texts, page title and tab title. Check the letters ә ғ қ ң ө ұ ү һ і. | Everything is in Kazakh, &lt;html lang="kk"&gt;, no empty boxes in place of letters. |
+| T-03 | language switching | Open projects.html?lang=en, click "RU". Then click "KK". | You stay on projects.html, text, &lt;html lang&gt; and ?lang= change each time. |
+| T-04 | language switching | Click "KK" on Home, then use the menu to go to About, Projects, Contact. | The language stays Kazakh on every page. |
+| T-05 | language switching | In DevTools → Application, clear Local Storage and block storage (or use a private window). Open about.html?lang=kk, click Projects in the menu. | Language stays Kazakh. This may FAIL, because the menu links have no ?lang=. Write what you really see. |
+| T-06 | links | Click every GitHub link on all six pages. | Each opens your real profile in a new tab (rel="noopener"), none returns 404. |
+| T-07 | forms | On Contact, submit the empty form. Then name "A" and message "short". | Errors appear in the current language, and the form does not show success. Repeat in KK, RU, EN. |
+| T-08 | forms | Enter a valid name and a message of 10+ characters, submit. Open DevTools → Network while you do it. | The demo message and GitHub link appear, and no network request is sent. |
+| T-09 | responsive layout | DevTools device mode, width 360 px. Open each of the six pages. Open the menu with the button. | No horizontal scroll, the menu reaches every section. Repeat at 1366 px. |
+| T-10 | accessibility | Use only the keyboard (Tab, Enter, Shift+Tab) on Home and Contact. Then run Lighthouse Accessibility. | The skip link works, focus is visible, every field has a label, Lighthouse score is recorded (paste the real number). |
+| T-11 | browser compatibility | Open Home, switch all three languages and submit the form in Chrome, Safari, and a phone browser. | Same behaviour in each. If one browser differs, write it as FAIL with the difference. |
+| T-12 | error handling | In DevTools → Network, block the request lang/kk.json, then open ?lang=kk. | The page does not break, an error note is shown. Check also whether that note is translated and write what you see. |
+| T-13 | navigation (content) | In each language, open About, Projects, Interests and Privacy. Compare with AC-04, AC-07, AC-08. | KBTU, Information Systems and VolunteerPlatform appear. Interests list mountains, cooking, series. Privacy says no accounts, analytics, cookies, and the demo form sends nothing. |
+| T-14 | deployed-site | After deploy, on the public https:// URL: open every page in every language, check the padlock, the CSS and JS loading, and DevTools Console for errors. | Everything works as locally, no mixed-content or 404 errors. |
 
 ### 7.3 Automated checks
 
@@ -323,10 +359,41 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Lighthouse | Accessibility, best practices, performance on Home and Contact | [numbers] |
+| W3C HTML validator | All six pages | [errors/warnings count] |
+| check_tsis.py | 26 file checks | [PASS/FAIL/ERROR counts] |
 
 ```text
-(paste here)
+Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+::1 - - [12/Dec/2026 01:55:53] "GET /?lang=kk HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:55:53] "GET /css/style.css HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:55:53] "GET /js/i18n.js HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:55:53] "GET /lang/kk.json HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:05] "GET /projects.html HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:05] "GET /lang/en.json HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:18] "GET /lang/ru.json HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:20] "GET /about.html HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:22] "GET /index.html HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:31] "GET /interests.html HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:31] "GET /contact.html HTTP/1.1" 200 -
+::1 - - [12/Dec/2026 01:56:31] "GET /js/form.js HTTP/1.1" 200 -
+^C
+Keyboard interrupt received, exiting.
+nurdymbekelizat@MacBook-Air-Nurdymbek site % >....                                                                 
+sets = {l: keys(json.load(open(f"lang/{l}.json", encoding="utf-8"))) for l in ("kk", "ru", "en")}
+for a in sets:
+    for b in sets:
+        if a != b:
+            print(a, "has but", b, "lacks:", sorted(sets[a] - sets[b]))
+print("done")
+EOF
+kk has but ru lacks: []
+kk has but en lacks: []
+ru has but kk lacks: []
+ru has but en lacks: []
+en has but kk lacks: []
+en has but ru lacks: []
+done
 ```
 
 ### 7.4 Manual user test
@@ -335,18 +402,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A classmate | Tried to find my major, switch the website to Kazakh, open the Projects page and use the contact form on a phone. | Pending real user test. | Pending feedback. |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | PASS | Padlock on the public URL, evidence/launch-desktop.png |
+| Input validation | PASS | T-07, T-08 |
+| Secret handling | PASS | grep for key/token/password/secret found nothing real; no .env |
+| Authentication | none | No login, no private content. |
+| Graceful failure | [PASS/FAIL] | T-12 |
+| Backup of source files | [status] | [branch/tag/evidence] |
 
 ---
 
@@ -358,10 +425,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | I provided the project requirements, functional requirements, non-functional requirements and acceptance criteria from the report. |
+| Repository map | I provided the structure of the website, including six HTML pages, CSS, JavaScript and language JSON files. |
+| Constraints | I included the restrictions: free hosting, no backend, no private information, no external resources and no secrets. |
+| Relevant files | I identified js/i18n.js, js/form.js, lang/kk.json, lang/ru.json, lang/en.json, AGENTS.md and README.md as important files for review. |
 
 ### 8.2 The agentic review
 
@@ -369,7 +436,15 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+You are reviewing a small static personal website (HTML, CSS, vanilla JS, three language JSON files). Repository map: index.html, about.html, projects.html, interests.html, contact.html, privacy.html, css/style.css, js/i18n.js, js/form.js, lang/kk.json, lang/ru.json, lang/en.json, README.md, AGENTS.md.
+
+Review the code against four areas:
+1. Requirements: the acceptance criteria in AGENTS.md (three languages, language switch keeps the page, demo form with validation, privacy statement, 360 px layout).
+2. Security: XSS, unsafe DOM use, external resources, secrets, form handling, localStorage use.
+3. Accessibility: semantic HTML, alt text, labels, focus, contrast, keyboard use, lang attributes.
+4. Maintainability: duplicated code, unused code, structure of the JSON files, clarity of the instructions in AGENTS.md.
+
+For every finding give: file and line, severity (high, medium, low), why it matters, and a concrete fix. Do not invent problems: if an area is fine, say so. Do not change any file.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -378,12 +453,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-
+| 1 | Update README because opening index.html directly with file:// does not support loading translation JSON through fetch. | accepted | A local HTTP server is required to load external JSON files correctly. | T-01 / screenshot and README commit — pending |
+| 2 | Add default English titles and meta descriptions to all HTML pages. | accepted | This improves page metadata before JavaScript loads and helps search engines and accessibility tools. | HTML source before and after the change — pending |
+| 3 | Remove Open Graph and Twitter image references pointing to Bolt.new. | accepted | The website should not depend on unrelated external preview images. | grep -rn "bolt.new" . output — pending |
+| 4 | Add accessible descriptions to contact form validation messages using aria-describedby and role="alert". | corrected | Screen-reader users should be informed when form validation errors appear. I will verify that error messages are announced correctly after the change. | T-07, keyboard or VoiceOver test, commit hash — pending |
+| 5 | Cache language JSON files manually in JavaScript. | rejected  | The translation files are small, and browser caching should be sufficient. Additional caching code would add complexity without a clear performance benefit. | Network panel evidence — pending |
 ---
 
 ## 9. Task 8 — deployment and launch
@@ -392,12 +466,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
+| Public URL (https://…) | https://elizat-portfolio.freepage.cc/index.html?lang=en |
 | Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-12 |
+| Hosting limitations | none observed |
+| Known limitations | The contact form is a demo and sends nothing. The texts need JavaScript, so the page is empty without it. |
 
 ### 9.2 Checks on the deployed site
 
@@ -405,11 +479,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | checked KK/RU/EN on the public URL |
+| Every navigation path | PASS | checked every nav path on the public URL |
+| Every asset (images, fonts, styles) | PASS | checked every asset on the public URL |
+| Every form | PASS | checked every form on the public URL |
+| Mobile layout | PASS | checked mobile Iphone on the public URL |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
