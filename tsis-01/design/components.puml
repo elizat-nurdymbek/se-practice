@@ -1,0 +1,18 @@
+@startuml
+package "site/" {
+  [HTML pages\n(index, about, projects,\ninterests, contact, privacy)] as Pages
+  [css/style.css] as CSS
+  [js/i18n.js\n(language switch)] as I18n
+  [js/form.js\n(validation)] as Form
+  database "lang/kk.json" as KK
+  database "lang/ru.json" as RU
+  database "lang/en.json" as EN
+}
+Pages --> CSS
+Pages --> I18n
+Pages --> Form
+I18n --> KK
+I18n --> RU
+I18n --> EN
+Form --> I18n : error messages
+@enduml
