@@ -1,0 +1,14 @@
+@startuml
+actor Visitor
+participant "Page (Projects)" as Page
+participant "i18n.js" as I18n
+database "lang/ru.json" as RU
+
+Visitor -> Page : click "RU"
+Page -> I18n : setLanguage("ru")
+I18n -> RU : load texts
+RU --> I18n : texts
+I18n -> Page : replace texts, set <html lang="ru">
+I18n -> Page : update URL ?lang=ru
+Page --> Visitor : same page (Projects) in Russian
+@enduml

@@ -1,0 +1,95 @@
+{
+  "site": { "name": "Elizat Nurdymbek" },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "projects": "Projects",
+    "interests": "Interests",
+    "contact": "Contact"
+  },
+  "common": {
+    "skip": "Skip to main content",
+    "menu": "Menu",
+    "lang": "Site language",
+    "footerNote": "Personal website of a KBTU student. No cookies, no analytics, no tracking.",
+    "github": "My GitHub profile",
+    "backHome": "Back to home"
+  },
+  "home": {
+    "title": "Home — Elizat Nurdymbek",
+    "metaDesc": "Personal website of Elizat Nurdymbek, Information Systems student at KBTU.",
+    "greeting": "Hi, I'm Elizat Nurdymbek",
+    "tagline": "Information Systems student at KBTU",
+    "intro": "This is my personal page: my studies, my first team project and the things I enjoy outside university.",
+    "ctaProjects": "See my projects",
+    "ctaContact": "Get in touch",
+    "interestsTitle": "Things I enjoy",
+    "interestsText": "Mountains, cooking and watching series — my favourite ways to recharge.",
+    "interestsLink": "All interests",
+    "projectTitle": "My project",
+    "projectTeaser": "A university team project that connects volunteers with people and organizations looking for help.",
+    "projectLink": "Read about the project",
+    "contactTitle": "Get in touch",
+    "contactText": "The easiest way to reach me is GitHub. You can also try the demo contact form.",
+    "contactLink": "Contact page"
+  },
+  "about": {
+    "title": "About — Elizat Nurdymbek",
+    "metaDesc": "Education, high school and future plans of Elizat Nurdymbek.",
+    "heading": "About me",
+    "intro": "A short overview of where I study and what I plan next.",
+    "uniHeading": "University",
+    "uniName": "KBTU",
+    "uniDegree": "Information Systems",
+    "uniText": "I am currently studying Information Systems at KBTU.",
+    "schoolHeading": "High school",
+    "schoolName": "UZYNAGASH Secondary School",
+    "schoolText": "I studied at UZYNAGASH Secondary School before entering university.",
+    "plansHeading": "Future plans",
+    "plansText": "Build real-world projects — gain practical experience by creating useful applications and working on team projects."
+  },
+  "projects": {
+    "title": "Projects — Elizat Nurdymbek",
+    "metaDesc": "Projects of Elizat Nurdymbek, including VolunteerPlatform.",
+    "heading": "Projects",
+    "intro": "University and personal projects I have worked on.",
+    "vpBadge": "Team project",
+    "vpName": "VolunteerPlatform",
+    "vpDesc": "VolunteerPlatform is a university team project designed to connect volunteers with people and organizations looking for help. The platform allows users to find volunteering opportunities, organize activities, and manage participation.",
+    "vpRole": "I contributed to the team project and helped present the platform during the final demo."
+  },
+  "interests": {
+    "title": "Interests — Elizat Nurdymbek",
+    "metaDesc": "Interests of Elizat Nurdymbek: mountains, cooking and watching series.",
+    "heading": "Interests",
+    "intro": "What I do when I am not studying.",
+    "mTitle": "Mountains",
+    "mText": "I enjoy spending time in the mountains and being outdoors.",
+    "cTitle": "Cooking",
+    "cText": "I like cooking and trying new things in the kitchen.",
+    "sTitle": "Watching series",
+    "sText": "I relax by watching series after a busy day."
+  },
+  "contact": {
+    "title": "Contact — Elizat Nurdymbek",
+    "metaDesc": "How to reach Elizat Nurdymbek: GitHub profile and a demo contact form.",
+    "heading": "Contact",
+    "intro": "This is a demo form: nothing is sent or stored anywhere. The easiest way to reach me is GitHub.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "message": "Message",
+    "messagePlaceholder": "Your message",
+    "submit": "Send message",
+    "nameError": "Please enter your name (at least 2 characters).",
+    "messageError": "Please enter a message (at least 10 characters).",
+    "success": "This is a demo form — nothing was sent anywhere. You can reach me on GitHub:",
+    "github": "Open my GitHub profile"
+  },
+  "privacy": {
+    "title": "Privacy — Elizat Nurdymbek",
+    "metaDesc": "Privacy statement of this website: no accounts, no analytics, no cookies, no tracking.",
+    "heading": "Privacy",
+    "body": "This website has no accounts, no analytics, no cookies and no tracking. The contact form is a demo: it stores and sends nothing anywhere.",
+    "githubNote": "The only external link on this site is my public GitHub profile."
+  }
+}
